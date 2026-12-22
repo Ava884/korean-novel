@@ -47,7 +47,13 @@
   .sprite{position:absolute;width:0;height:0;overflow:hidden}
   .ic{display:inline-block;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
   body{margin:0;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei","Malgun Gothic","Noto Sans KR",sans-serif;
-       background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+       background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;
+       /* 全页默认不可选：避免手机点空白/文字附近被系统吸附成选词、弹出复制菜单；仅书名、译名和输入框可选中 */
+       -webkit-user-select:none;user-select:none}
+  input,textarea,details.rowcard .ko,details.rowcard .zh2{-webkit-user-select:text;user-select:text}
+  /* 切换白天/夜间时短暂启用颜色过渡（只在这 0.3 秒内生效，不影响平时的悬停与展开动画） */
+  html.theme-anim body,html.theme-anim body *{transition:background-color .28s ease,color .28s ease,border-color .28s ease,box-shadow .28s ease}
+  @media (prefers-reduced-motion: reduce){html.theme-anim body,html.theme-anim body *{transition:none}}
   .wrap{max-width:960px;margin:0 auto;padding:20px 16px 60px}
   header h1{font-size:30px;font-weight:700;margin:6px 0 2px}
   header .sub{color:var(--muted);font-size:13px;margin-top:2px;min-height:18px}
@@ -58,6 +64,8 @@
   select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:30px}
   .selwrap{position:relative;display:inline-flex;align-items:center;flex:none}
   .selwrap select{width:100%}
+  /* 两个筛选框固定同宽：箭头位置、框体大小完全一致（足够容纳最长的 NaverSeries） */
+  .bar .selwrap{width:122px}
   .selchev{position:absolute;right:10px;top:50%;width:12px;height:12px;margin-top:-6px;pointer-events:none;color:var(--muted)}
   #q{flex:1;min-width:180px}
   #q::placeholder{color:var(--muted)}
@@ -82,7 +90,8 @@
   .chip.deriv{background:var(--tag-deriv-bg);color:var(--tag-deriv-text)}
   .menu-wrap{position:relative}
   .menu-pop{position:absolute;right:0;top:calc(100% + 6px);min-width:150px;padding:6px;display:flex;flex-direction:column;gap:2px;
-            background:var(--card);border:1px solid var(--line-strong);border-radius:var(--r);box-shadow:var(--shadow-open);z-index:20}
+            background:var(--card);border:1px solid var(--line-strong);border-radius:var(--r);box-shadow:var(--shadow-open);z-index:20;
+            animation:popIn .18s ease-out}
   .menu-pop[hidden]{display:none}
   .menu-item{display:block;width:100%;text-align:left;border:none;background:transparent;color:var(--text);font:inherit;font-size:14px;
              padding:9px 12px;border-radius:var(--r-sm);cursor:pointer;white-space:nowrap}
@@ -109,7 +118,7 @@
   #list.has-open details.rowcard:not([open]) .pbadge{background:var(--dim-tag-bg);color:var(--dim-tag-text)}
   #list.has-open details.rowcard:not([open]) .moretag{background:var(--dim-tag-bg);color:var(--dim-muted)}
   @keyframes popIn{from{transform:translateY(4px)}to{transform:none}}
-  @media (prefers-reduced-motion: reduce){details.rowcard[open]{animation:none}}
+  @media (prefers-reduced-motion: reduce){details.rowcard[open],.menu-pop{animation:none}}
   .pinbtn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--muted);cursor:pointer;flex:none}
   .pinbtn:hover{background:var(--hover);border-color:var(--line);color:var(--text)}
   .pinbtn.on{color:var(--brand);background:var(--hover);border-color:var(--line-strong)}
@@ -124,9 +133,6 @@
   details.rowcard[open] .tri::before{transform:rotate(90deg)}
   .tri:hover{color:var(--text)}
 
-  /* 只禁用控件本身的选中，书名区域保持可选中（电脑划选 / 手机长按复制） */
-  .tri,.btn,.seg button,.pgbtn,.pinbtn,.morebtn,.pbadge{-webkit-user-select:none;user-select:none}
-  details.rowcard > summary .ko,details.rowcard > summary .zh2{-webkit-user-select:text;user-select:text}
   /* 全局唯一气泡：固定定位，只显示在内容区右侧的页面留白里，不遮挡任何内容 */
   #tip-pop{position:fixed;left:-9999px;top:0;z-index:9999;pointer-events:none;max-width:260px;background:var(--text);color:var(--card);font-size:12px;line-height:1.2;padding:5px 8px;border-radius:var(--r-sm);white-space:nowrap;box-shadow:var(--shadow);opacity:0;visibility:hidden;transition:opacity .12s}
   #tip-pop.show{opacity:1;visibility:visible}
@@ -547,15 +553,35 @@ function onRowClick(e){
   if (sum) {
     const d = sum.closest('details.rowcard');
     const id = d.getAttribute('data-id');
-    // 正在划选书名时不触发展开/收起
-    const sel = window.getSelection ? String(window.getSelection()) : '';
-    if (sel && sel.trim()) { e.preventDefault(); return; }
+    // 正在文字区（书名/译名/标签行）拉选后松手的那次点击才不切换；
+    // 点左侧箭头等其它位置不受旧选区影响，否则双击书名选中后选区会一直残留、导致点箭头无法展开/收起
+    const selObj = window.getSelection ? window.getSelection() : null;
+    const hasSel = !!(selObj && String(selObj).trim());
+    if (hasSel && e.target.closest('.srow')) { e.preventDefault(); return; }
+    if (hasSel && selObj.removeAllRanges) selObj.removeAllRanges();
     // 已钉住：点卡片其他位置不收起、不取消钉住；只有再点图钉按钮才解除
     if (pinnedIds[id] && d.open) { e.preventDefault(); return; }
     setTimeout(function(){ handleUserToggle(d); }, 0);
   }
 }
 $('list').addEventListener('click', onRowClick);
+
+// 点卡片以外的区域：收起当前展开、且未钉住的卡片（钉住的只能点图钉解除）
+let cardDownInTitle = false;
+document.addEventListener('pointerdown', e=>{
+  cardDownInTitle = !!(e.target && e.target.closest && e.target.closest('.ko, .zh2'));
+}, true);
+document.addEventListener('click', e=>{
+  if (e.target && e.target.closest && e.target.closest('details.rowcard')) return;
+  // 从书名拖选文字、松手在卡片外：属于划选操作，不收起
+  if (cardDownInTitle) { cardDownInTitle = false; return; }
+  let changed = false;
+  allRows().forEach(function(d){
+    const id = d.getAttribute('data-id');
+    if (d.open && !pinnedIds[id]) { d.open = false; changed = true; if (openId === id) openId = null; }
+  });
+  if (changed) syncDim();
+});
 
 // 右上角菜单
 const menuBtn = $('menu-btn'), menuPop = $('menu-pop');
@@ -590,9 +616,14 @@ function syncThemeBtn(){
   b.innerHTML = ic(dark ? 'sun' : 'moon');
   b.setAttribute('aria-label', dark ? '切换到白天' : '切换到夜间');
 }
+let themeAnimTimer = null;
 $('theme-btn').addEventListener('click', ()=>{
-  var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
+  var root = document.documentElement;
+  root.classList.add('theme-anim');
+  clearTimeout(themeAnimTimer);
+  themeAnimTimer = setTimeout(function(){ root.classList.remove('theme-anim'); }, 320);
+  var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
   try{ localStorage.setItem('theme', next); }catch(e){}
   syncThemeBtn();
 });
