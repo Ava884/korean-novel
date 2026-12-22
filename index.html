@@ -23,7 +23,7 @@
     --notice-bg:#FFF6D8; --notice-line:#EFDFA8; --notice-text:#6B4E12;
     --hover:#F8F7F4; --shadow:0 2px 8px rgba(0,0,0,.07);
     --shadow-open:0 6px 18px rgba(0,0,0,.10);
-    --dim-text:#9C9B97; --dim-muted:#B3B2AE; --dim-line:#E4E2DD; --dim-tag-bg:#F1F0ED; --dim-tag-text:#A9A8A4;
+    --dim-card:#FFFFFF; --dim-text:#9C9B97; --dim-muted:#B3B2AE; --dim-line:#E4E2DD; --dim-tag-bg:#F1F0ED; --dim-tag-text:#A9A8A4;
   }
   html[data-theme="dark"]{
     color-scheme: dark;
@@ -39,7 +39,8 @@
     --notice-bg:#2A2416; --notice-line:#4F4227; --notice-text:#E8D09A;
     --hover:#26262A; --shadow:0 4px 12px rgba(0,0,0,.35);
     --shadow-open:0 6px 18px rgba(0,0,0,.45);
-    --dim-text:#8E8D89; --dim-muted:#7C7B77; --dim-line:#28282C; --dim-tag-bg:#252528; --dim-tag-text:#7F7E7A;
+    /* 夜间未选中卡片：底色压暗 + 文字/标签整体降到中低对比，明显区别于展开卡片 */
+    --dim-card:#171719; --dim-text:#6E6D69; --dim-muted:#5C5B58; --dim-line:#222226; --dim-tag-bg:#202023; --dim-tag-text:#63625E;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{overflow-y:scroll;-webkit-tap-highlight-color:transparent}
@@ -71,9 +72,15 @@
   #q::placeholder{color:var(--muted)}
   .btn{border:none;cursor:pointer;background:var(--brand-fill);color:var(--on-brand);font-weight:600}
   .btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:400}
+  /* 昼夜按钮与右侧菜单按钮同样是无边框的实色圆，只是底色更轻 */
+  #theme-btn{border-color:transparent}
+  #theme-btn:hover{background:var(--hover)}
+  /* 夜间：底色比卡片亮一档，让圆形轮廓清楚；悬停再亮一档 */
+  html[data-theme="dark"] #theme-btn{background:var(--hover)}
+  html[data-theme="dark"] #theme-btn:hover{background:var(--line)}
   .icon-btn{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
   #menu-btn .ic{display:block;width:20px;height:20px;stroke-width:2.1}
-  #theme-btn .ic{display:block;width:18px;height:18px;stroke-width:2}
+  #theme-btn .ic{display:block;width:20px;height:20px;stroke-width:2}
   .seg{display:inline-flex;gap:8px}
   .seg button{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:8px 16px;cursor:pointer;color:var(--text);min-width:76px;text-align:center}
   .seg button.on{background:var(--brand-fill);color:var(--on-brand);border-color:var(--brand-fill)}
@@ -109,7 +116,7 @@
   details.rowcard:hover{border-color:var(--line-strong)}
   details.rowcard[open]:hover{border-color:var(--brand-fill)}
   /* 有卡片展开时，其余卡片改为灰显：只改颜色，不用透明度 */
-  #list.has-open details.rowcard:not([open]){color:var(--dim-text);border-color:var(--dim-line);box-shadow:none}
+  #list.has-open details.rowcard:not([open]){background:var(--dim-card);color:var(--dim-text);border-color:var(--dim-line);box-shadow:none}
   #list.has-open details.rowcard:not([open]) .zh2,
   #list.has-open details.rowcard:not([open]) .tri,
   #list.has-open details.rowcard:not([open]) .pinbtn{color:var(--dim-muted)}
@@ -119,11 +126,13 @@
   #list.has-open details.rowcard:not([open]) .moretag{background:var(--dim-tag-bg);color:var(--dim-muted)}
   @keyframes popIn{from{transform:translateY(4px)}to{transform:none}}
   @media (prefers-reduced-motion: reduce){details.rowcard[open],.menu-pop{animation:none}}
-  .pinbtn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--muted);cursor:pointer;flex:none}
-  .pinbtn:hover{background:var(--hover);border-color:var(--line);color:var(--text)}
-  .pinbtn.on{color:var(--brand);background:var(--hover);border-color:var(--line-strong)}
-  .pinbtn .ic{width:15px;height:15px;stroke-width:1.9}
-  .pinbtn.on .ic{fill:currentColor}
+  .pinbtn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:none;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;flex:none}
+  .pinbtn:hover{background:var(--hover);color:var(--text)}
+  /* 钉住：无边框/无底色，只用主题色实心 + 图钉倾斜 45° 表示 */
+  .pinbtn.on{color:var(--brand)}
+  .pinbtn .ic{width:15px;height:15px;stroke-width:1.9;transition:transform .18s ease}
+  .pinbtn.on .ic{fill:currentColor;transform:rotate(45deg)}
+  @media (prefers-reduced-motion: reduce){.pinbtn .ic{transition:none}}
   details.rowcard > summary{position:relative;list-style:none;display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;cursor:pointer;padding:12px 16px;border-radius:var(--r)}
   details.rowcard > summary:hover,details.rowcard > summary:active{background:var(--hover)}
   details.rowcard[open] > summary,details.rowcard[open] > summary:hover{background:transparent}
@@ -215,7 +224,8 @@
   <symbol id="i-chev" viewBox="0 0 12 12"><path d="M2.6 4.4L6 7.8l3.4-3.4"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></symbol>
+  <!-- 月牙形状外接框天然偏右上约 0.55 单位，平移做光学校正，让外接框与画布同心 -->
+  <symbol id="i-moon" viewBox="0 0 24 24"><path transform="translate(-0.55 0.55)" d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></symbol>
 </svg>
 <div class="wrap">
   <header style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px;flex-wrap:wrap">
