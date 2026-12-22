@@ -3,11 +3,17 @@ name: Sync from Feishu
 on:
   schedule:
     # 每 3 小时执行一次（UTC；GitHub 实际运行可能有延迟）
+    # 每次约 3 次飞书接口调用（取 token + 读两张表），每月约 700+ 次，留足个人版月额度余量
     - cron: '0 */3 * * *'
   workflow_dispatch: {}
 
 permissions:
   contents: write
+
+# 同一个时间只跑一个同步，避免手动触发和定时任务同时 push 冲突
+concurrency:
+  group: sync-from-feishu
+  cancel-in-progress: false
 
 jobs:
   sync:
