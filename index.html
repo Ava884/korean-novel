@@ -22,6 +22,7 @@
     --tag-deriv-bg:#FFE9A8; --tag-deriv-text:#6F4E0A;
     --notice-bg:#FFF6D8; --notice-line:#EFDFA8; --notice-text:#6B4E12;
     --hover:#F8F7F4; --shadow:0 2px 8px rgba(0,0,0,.07);
+    --shadow-open:0 6px 18px rgba(0,0,0,.10);
     --dim-text:#9C9B97; --dim-muted:#B3B2AE; --dim-line:#E4E2DD; --dim-tag-bg:#F1F0ED; --dim-tag-text:#A9A8A4;
   }
   html[data-theme="dark"]{
@@ -37,6 +38,7 @@
     --tag-deriv-bg:#3A311B; --tag-deriv-text:#E8C97F;
     --notice-bg:#2A2416; --notice-line:#4F4227; --notice-text:#E8D09A;
     --hover:#26262A; --shadow:0 4px 12px rgba(0,0,0,.35);
+    --shadow-open:0 6px 18px rgba(0,0,0,.45);
     --dim-text:#8E8D89; --dim-muted:#7C7B77; --dim-line:#28282C; --dim-tag-bg:#252528; --dim-tag-text:#7F7E7A;
   }
   *{box-sizing:border-box}
@@ -58,7 +60,7 @@
   .btn{border:none;cursor:pointer;background:var(--brand-fill);color:var(--on-brand);font-weight:600}
   .btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:400}
   .icon-btn{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
-  #submit-btn svg,#theme-btn svg{display:block}
+  #menu-btn svg,#theme-btn svg{display:block}
   .seg{display:inline-flex;gap:8px}
   .seg button{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:8px 16px;cursor:pointer;color:var(--text)}
   .seg button.on{background:var(--brand-fill);color:var(--on-brand);border-color:var(--brand-fill)}
@@ -71,9 +73,13 @@
   .chip{font-size:12px;padding:3px 9px;border-radius:var(--r-sm);background:var(--tag-platform-bg);color:var(--tag-platform-text)}
   .chip.status{background:var(--tag-status-bg);color:var(--tag-status-text)}
   .chip.deriv{background:var(--tag-deriv-bg);color:var(--tag-deriv-text)}
-  .links{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
-  .linkbtn{background:none;border:none;padding:0;cursor:pointer;color:var(--brand);font:inherit;font-size:13px}
-  .linkbtn:hover{text-decoration:underline}
+  .menu-wrap{position:relative}
+  .menu-pop{position:absolute;right:0;top:calc(100% + 6px);min-width:150px;padding:6px;display:flex;flex-direction:column;gap:2px;
+            background:var(--card);border:1px solid var(--line-strong);border-radius:var(--r);box-shadow:var(--shadow-open);z-index:20}
+  .menu-pop[hidden]{display:none}
+  .menu-item{display:block;width:100%;text-align:left;border:none;background:transparent;color:var(--text);font:inherit;font-size:14px;
+             padding:9px 12px;border-radius:var(--r-sm);cursor:pointer;white-space:nowrap}
+  .menu-item:hover,.menu-item:focus-visible{background:var(--hover);outline:none}
   .notice{background:var(--notice-bg);border:1px solid var(--notice-line);color:var(--notice-text);border-radius:var(--r);
           padding:10px 14px;font-size:13px;margin:14px 0 0;line-height:1.6}
   .field{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:2px}
@@ -82,10 +88,19 @@
   .empty{background:var(--card);border-radius:var(--r);color:var(--muted);font-size:13px;padding:20px 16px}
   details.rowcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:-10px 0 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
   details.rowcard:first-child{margin-top:0}
-  details.rowcard[open]{z-index:2;border-color:var(--line-strong);box-shadow:var(--shadow);animation:popIn .18s ease-out}
+  details.rowcard[open]{z-index:2;border-color:var(--brand-fill);box-shadow:var(--shadow-open);animation:popIn .18s ease-out}
   details.rowcard:hover{border-color:var(--line-strong)}
-  #list:has(details.rowcard[open]) details.rowcard:not([open]):not(:hover){color:var(--dim-text);border-color:var(--dim-line);--text:var(--dim-text);--muted:var(--dim-muted);--tag-platform-bg:var(--dim-tag-bg);--tag-platform-text:var(--dim-tag-text);--tag-status-bg:var(--dim-tag-bg);--tag-status-text:var(--dim-tag-text);--tag-deriv-bg:var(--dim-tag-bg);--tag-deriv-text:var(--dim-tag-text);--ok-bg:var(--dim-tag-bg);--ok-text:var(--dim-tag-text)}
-  @keyframes popIn{from{transform:translateY(4px);opacity:.45}to{transform:none;opacity:1}}
+  details.rowcard[open]:hover{border-color:var(--brand-fill)}
+  /* 有卡片展开时，其余卡片改为灰显：只改颜色，不用透明度 */
+  #list.has-open details.rowcard:not([open]){color:var(--dim-text);border-color:var(--dim-line);box-shadow:none}
+  #list.has-open details.rowcard:not([open]) .zh2,
+  #list.has-open details.rowcard:not([open]) .tri,
+  #list.has-open details.rowcard:not([open]) .pinbtn{color:var(--dim-muted)}
+  #list.has-open details.rowcard:not([open]) .badge,
+  #list.has-open details.rowcard:not([open]) .chip,
+  #list.has-open details.rowcard:not([open]) .pbadge{background:var(--dim-tag-bg);color:var(--dim-tag-text)}
+  #list.has-open details.rowcard:not([open]) .moretag{background:var(--dim-tag-bg);color:var(--dim-muted)}
+  @keyframes popIn{from{transform:translateY(4px)}to{transform:none}}
   @media (prefers-reduced-motion: reduce){details.rowcard[open]{animation:none}}
   .pinbtn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--muted);cursor:pointer;flex:none}
   .pinbtn:hover{background:var(--hover);border-color:var(--line);color:var(--text)}
@@ -93,24 +108,28 @@
   .pinbtn.on svg{fill:currentColor}
   details.rowcard > summary{position:relative;list-style:none;display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;cursor:pointer;padding:12px 16px;border-radius:var(--r)}
   details.rowcard > summary:hover{background:var(--hover)}
-  details.rowcard[open] > summary:hover{background:transparent}
+  details.rowcard[open] > summary,details.rowcard[open] > summary:hover{background:transparent}
   details.rowcard > summary::-webkit-details-marker{display:none}
   .tri{position:relative;font-size:21px;line-height:1;color:var(--muted);flex:none;align-self:center;cursor:pointer;transition:color .15s}
   .tri::before{content:"▸";display:block;transition:transform .15s}
   details.rowcard[open] .tri::before{transform:rotate(90deg)}
   .tri:hover{color:var(--text)}
 
-  details.rowcard > summary,.tri,.btn,.seg button,.pgbtn,.linkbtn{-webkit-user-select:none;user-select:none}
-  [data-tip]{position:relative}
-  [data-tip]::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);background:var(--text);color:var(--card);font-size:12px;line-height:1;padding:5px 8px;border-radius:var(--r-sm);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:30}
-  [data-tip]:hover::after{opacity:1}
-  .tip-b::after{left:auto;right:0;transform:none}
-  .tip-t::after{left:-4px;top:auto;bottom:calc(100% + 10px);transform:none}
-  details.rowcard[open] .tri::after{content:"点击收起"}
-  .srow{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;flex:1;min-width:0}
-  .srow .ko{font-size:15px;font-weight:600;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .zhline{display:inline-flex;align-items:baseline;gap:4px;min-width:0;max-width:100%}
+  /* 只禁用控件本身的选中，书名区域保持可选中（电脑划选 / 手机长按复制） */
+  .tri,.btn,.seg button,.pgbtn,.pinbtn,.morebtn,.pbadge{-webkit-user-select:none;user-select:none}
+  details.rowcard > summary .ko,details.rowcard > summary .zh2{-webkit-user-select:text;user-select:text}
+  /* 全局唯一气泡：固定定位，只显示在内容区右侧的页面留白里，不遮挡任何内容 */
+  #tip-pop{position:fixed;left:-9999px;top:0;z-index:9999;pointer-events:none;max-width:260px;background:var(--text);color:var(--card);font-size:12px;line-height:1.2;padding:5px 8px;border-radius:var(--r-sm);white-space:nowrap;box-shadow:var(--shadow);opacity:0;visibility:hidden;transition:opacity .12s}
+  #tip-pop.show{opacity:1;visibility:visible}
+  #tip-pop::before{content:"";position:absolute;left:-4px;top:50%;margin-top:-4px;width:0;height:0;border:4px solid transparent;border-right-color:var(--text);border-left:0}
+  #tip-pop.arr-r::before{left:auto;right:-4px;border-right:0;border-left:4px solid var(--text)}
+  /* 收起时强制单行，所有卡片高度一致；展开后允许换行显示全文 */
+  .srow{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:nowrap;flex:1;min-width:0}
+  .srow .ko{font-size:15px;font-weight:600;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+  .zhline{display:inline-flex;align-items:baseline;gap:4px;min-width:0;max-width:100%;flex:0 1 auto}
   .srow .zh2{color:var(--muted);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .srow .rowchips{flex:none}
+  details.rowcard[open] .srow{flex-wrap:wrap}
   /* 展开后原位去掉省略号，显示完整书名/译名 */
   details.rowcard[open] .srow .ko,details.rowcard[open] .srow .zh2{white-space:normal;overflow:visible}
   .moretag{flex:none;font-size:11px;line-height:1.5;padding:0 5px;border-radius:999px;background:var(--tag-platform-bg);color:var(--muted);font-weight:600}
@@ -124,11 +143,13 @@
   .pbadge.r{background:#2F6BFF;color:#fff}
   .pbadge.n{background:#03C75A;color:#fff}
   .rowend{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
-  .rowcard .detail{padding:2px 16px 14px;display:flex;flex-direction:column;gap:6px}
-  .rowcard .detail .field{align-items:baseline;gap:8px}
-  .rowcard .detail .flabel{flex:0 0 2em}
-  .rowcard .detail .fcontent{min-width:0;line-height:1.7;word-break:break-word}
-  .rowcard .detail .fcontent a{margin-right:8px}
+  /* 详情收成一行：有内容才占位，没有的字段完全不出现；补充/纠错靠右 */
+  .rowcard .detail{padding:0 16px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-size:12px;line-height:1.5}
+  .rowcard .detail .field{display:inline-flex;align-items:center;gap:6px;margin-top:0;min-width:0;flex-wrap:wrap}
+  .rowcard .detail .flabel{flex:none;font-size:12px}
+  .rowcard .detail .fcontent{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 4px;min-width:0;line-height:1.5;word-break:break-word}
+  .rowcard .detail .fcontent a{margin-right:0}
+  .rowcard .detail .dnone{color:var(--muted);font-size:12px}
   .pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 0;font-size:13px;color:var(--muted)}
   .pager select{font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:4px 10px;background:var(--card);color:var(--text)}
   .pgbtn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:var(--r);padding:5px 12px;cursor:pointer;min-width:32px}
@@ -138,8 +159,8 @@
   .pgjump{display:inline-flex;align-items:center;gap:4px;margin-left:6px}
   .pgjump input{width:56px;font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:4px 6px;background:var(--card);color:var(--text);text-align:center}
   .psize{display:inline-flex;align-items:center;gap:4px}
-  /* 触摸设备不显示悬停气泡，避免点按后残留遮挡 */
-  @media (hover:none){ [data-tip]::after{display:none !important} }
+  /* 触摸设备不显示气泡 */
+  @media (hover:none){ #tip-pop{display:none !important} }
   /* 移动端：窄屏排版 */
   @media (max-width:640px){
     .wrap{padding:14px 12px 48px}
@@ -155,7 +176,7 @@
     .rowend{margin-left:0;align-self:start;gap:4px}
     .rowend .badge{font-size:11px;padding:2px 6px;white-space:nowrap}
     .pinbtn{width:30px;height:30px}
-    .rowcard .detail{padding:2px 12px 12px}
+    .rowcard .detail{padding:0 12px 10px;gap:2px 10px}
     .pager{gap:4px}
     .pgjump{margin-left:0}
   }
@@ -169,12 +190,18 @@
       <div class="sub"><span id="count"></span></div>
     </div>
     <div style="display:flex;gap:8px;align-items:center">
-      <button id="theme-btn" class="btn ghost icon-btn tip-b" type="button" aria-label="切换白天/夜间"></button>
-      <button id="submit-btn" class="btn icon-btn tip-b" type="button" data-tip="提交新书" aria-label="提交新书"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="theme-btn" class="btn ghost icon-btn" type="button" aria-label="切换白天/夜间"></button>
+      <div class="menu-wrap">
+        <button id="menu-btn" class="btn icon-btn" type="button" aria-label="菜单" aria-haspopup="true" aria-expanded="false" aria-controls="menu-pop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div id="menu-pop" class="menu-pop" role="menu" hidden>
+          <button type="button" class="menu-item" role="menuitem" data-menu="submit">提交新书</button>
+          <button type="button" class="menu-item" role="menuitem" data-menu="feedback">补充 / 纠错</button>
+        </div>
+      </div>
     </div>
   </header>
 
-  <section class="notice"><b>公告</b>　本表为网友整理，仅供参考；发现错误可点对应条目的「补充 / 纠错」反馈。「已核实」表示经管理员确认或长时间无人报错。</section>
+  <section class="notice"><b>公告</b>　本站资料为网友共同整理，仅供参考。发现错误可点右上角菜单中的「补充 / 纠错」反馈。列表标记：✓ 已核实(经管理员确认或长时间无人报错)　? 待核实　! 有争议　× 已下架</section>
 
   <div class="bar">
     <input id="q" type="search" placeholder="搜索韩文书名或中文译名…">
@@ -194,6 +221,7 @@
   <div id="list"></div>
   <div id="pager"></div>
 </div>
+<div id="tip-pop" role="tooltip" aria-hidden="true"></div>
 
 <script>
 // —— 站点配置（把飞书表单链接填在这里即可）——
@@ -202,10 +230,13 @@ const SITE = {
   feedbackForm: 'https://my.feishu.cn/share/base/form/shrcnKC18U4TxzjwCW6g77t84Ug'     // 补充 / 纠错 表单链接
 };
 
-const PLATFORMS = ['KakaoPage','Ridibooks','NaverSeries'];
-const PLATFORM_SHORT = {'KakaoPage':{s:'K',c:'k'},'Ridibooks':{s:'R',c:'r'},'NaverSeries':{s:'N',c:'n'}};
+const PLATFORMS = ['KakaoPage','RidiBooks','NaverSeries'];
+const PLATFORM_SHORT = {'KakaoPage':{s:'K',c:'k'},'RidiBooks':{s:'R',c:'r'},'NaverSeries':{s:'N',c:'n'}};
+// 兼容数据里旧的大小写写法（如 Ridibooks / ridibooks）
+const PLATFORM_CANON = {'kakaopage':'KakaoPage','ridibooks':'RidiBooks','naverseries':'NaverSeries'};
+const canonPlat = p => PLATFORM_CANON[String(p == null ? '' : p).toLowerCase().replace(/\s+/g, '')] || p;
 const STATUSES = ['连载','完结','停更','未知'];
-const VERIFY_LABEL = {'已核实':'✓ 已核实','待核实':'? 待核实','已下架':'× 已下架'};
+const VERIFY_LABEL = {'已核实':'✓','待核实':'?','已下架':'×'};
 
 let ALL = [];
 let view = 'main';
@@ -224,13 +255,13 @@ function badgeClass(v){
 }
 const PIN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>';
 function card(b){
-  const plat = (b.platforms||[]).map(p=>{
+  const plat = (b.platforms||[]).map(canonPlat).map(p=>{
     const m = PLATFORM_SHORT[p];
-    return m ? `<span class="pbadge ${m.c}" title="${esc(p)}" aria-label="${esc(p)}">${m.s}</span>` : `<span class="chip">${esc(p)}</span>`;
+    return m ? `<span class="pbadge ${m.c}" aria-label="${esc(p)}">${m.s}</span>` : `<span class="chip">${esc(p)}</span>`;
   }).join('');
   const deriv = (b.derivatives||[]).map(d=>`<span class="chip deriv">${esc(d)}</span>`).join('');
-  const verdict = `<span class="badge ${badgeClass(b.verified)}">${esc(VERIFY_LABEL[b.verified]||b.verified)}</span>`;
-  const disputed = b.disputed ? `<span class="chip status" style="background:var(--down-bg);color:var(--down-text)">! 有争议</span>` : '';
+  const verdict = `<span class="badge ${badgeClass(b.verified)}" data-tip="${esc(b.verified)}" aria-label="${esc(b.verified)}">${esc(VERIFY_LABEL[b.verified]||b.verified)}</span>`;
+  const disputed = b.disputed ? `<span class="chip status" data-tip="有争议" aria-label="有争议" style="background:var(--down-bg);color:var(--down-text)">!</span>` : '';
   const urls = (Array.isArray(b.urls) && b.urls.length) ? b.urls : (b.url ? [b.url] : []);
   const linkItems = urls.map(u=>{
     let host=''; try{ host = new URL(u).hostname; }catch(e){}
@@ -254,25 +285,24 @@ function card(b){
   const statusChip = b.status ? `<span class="chip status">${esc(b.status)}</span>` : '';
   const derivField = deriv ? `<div class="field"><span class="flabel">衍生</span><span class="fcontent rowchips">${deriv}</span></div>` : '';
   const zline = (b.title_zh || aliasList.length)
-    ? `<span class="zhline">${b.title_zh ? `<span class="zh2">${esc(b.title_zh)}</span>` : ''}${aliasList.length ? `<span class="moretag" title="另有 ${aliasList.length} 个译名">+${aliasList.length}</span>` : ''}</span>`
+    ? `<span class="zhline">${b.title_zh ? `<span class="zh2">${esc(b.title_zh)}</span>` : ''}${aliasList.length ? `<span class="moretag" data-tip="另有 ${aliasList.length} 个译名">+${aliasList.length}</span>` : ''}</span>`
     : '';
+  const hasDetail = !!(derivField || aliases || direct);
   return `<details class="rowcard" data-id="${esc(b.id)}">
     <summary>
-      <span class="tri tip-t" data-tip="点击展开"></span>
+      <span class="tri" data-tip="点击展开"></span>
       <span class="srow">
         <span class="ko">${esc(b.title_ko)}</span>
         ${zline}
         <span class="rowchips">${plat}${statusChip}</span>
       </span>
-      <span class="rowend">${disputed}${verdict}<button type="button" class="pinbtn tip-b" data-pin="1" aria-label="钉住本条" aria-pressed="false" data-tip="钉住本条，保持展开">${PIN_SVG}</button></span>
+      <span class="rowend">${disputed}${verdict}<button type="button" class="pinbtn" data-pin="1" aria-label="钉住本条" aria-pressed="false" data-tip="钉住本条，保持展开">${PIN_SVG}</button></span>
     </summary>
     <div class="detail">
       ${derivField}
       ${aliases}
       ${direct ? `<div class="field"><span class="flabel">链接</span><span class="fcontent">${direct}</span></div>` : ''}
-      <div class="links">
-        <button class="linkbtn" data-report="1" data-target="${esc(urls[0] || b.title_ko)}">补充 / 纠错</button>
-      </div>
+      ${hasDetail ? '' : '<span class="dnone">暂无更多信息</span>'}
     </div>
   </details>`;
 }
@@ -285,7 +315,7 @@ function matchQuery(b){
     const hay = (b.title_ko+' '+(b.title_zh||'')+' '+((b.title_zh_aliases||[]).join(' '))).toLowerCase();
     if(!hay.includes(q)) return false;
   }
-  if(fp && !(b.platforms||[]).includes(fp)) return false;
+  if(fp && !(b.platforms||[]).map(canonPlat).includes(fp)) return false;
   if(fs && b.status!==fs) return false;
   return true;
 }
@@ -374,6 +404,12 @@ function afterRenderRows(){
       d.open = true;
     }
   });
+  syncDim();
+}
+function syncDim(){
+  const list = $('list');
+  if (!list) return;
+  list.classList.toggle('has-open', !!list.querySelector('details.rowcard[open]'));
 }
 function handleUserToggle(d){
   const id = d.getAttribute('data-id');
@@ -385,11 +421,12 @@ function handleUserToggle(d){
   } else {
     if (openId === id) openId = null;
   }
+  syncDim();
 }
 
 function fillFilters(){
   const p = new Set(), s = new Set();
-  ALL.forEach(b=>{ (b.platforms||[]).forEach(x=>p.add(x)); if(b.status) s.add(b.status); });
+  ALL.forEach(b=>{ (b.platforms||[]).forEach(x=>p.add(canonPlat(x))); if(b.status) s.add(b.status); });
   $('f-platform').innerHTML = '<option value="">全部平台</option>' + PLATFORMS.filter(x=>p.has(x)).map(x=>`<option>${x}</option>`).join('');
   $('f-status').innerHTML = '<option value="">全部状态</option>' + STATUSES.filter(x=>s.has(x)).map(x=>`<option>${x}</option>`).join('');
 }
@@ -456,13 +493,6 @@ $('pager').addEventListener('change', e=>{
 $('pager').addEventListener('keydown', e=>{
   if(e.target && e.target.id === 'page-jump' && e.key === 'Enter'){ jumpToPage(); }
 });
-function copyText(t){
-  try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t); return; } }catch(e){}
-  const ta = document.createElement('textarea');
-  ta.value = t; document.body.appendChild(ta); ta.select();
-  try{ document.execCommand('copy'); }catch(e){}
-  ta.remove();
-}
 function onRowClick(e){
   const mb = e.target.closest('.morebtn');
   if (mb) {
@@ -486,35 +516,54 @@ function onRowClick(e){
     handleUserToggle(d);
     return;
   }
-  const btn = e.target.closest('[data-report]');
-  if (btn) {
-    const target = btn.getAttribute('data-target');
-    copyText(target);
-    const old = btn.textContent;
-    btn.textContent = '已复制，去粘贴';
-    setTimeout(()=>{ btn.textContent = old; }, 2500);
-    if(SITE.feedbackForm){ open(SITE.feedbackForm, '_blank'); }
-    else { alert('已复制：'+target+'\n反馈表单链接还没填（网页顶部 SITE.feedbackForm），填好后点这里会自动打开并粘贴。'); }
-    return;
-  }
   const sum = e.target.closest('details.rowcard > summary');
   if (sum) {
     const d = sum.closest('details.rowcard');
     const id = d.getAttribute('data-id');
+    // 正在划选书名时不触发展开/收起
+    const sel = window.getSelection ? String(window.getSelection()) : '';
+    if (sel && sel.trim()) { e.preventDefault(); return; }
     // 已钉住：点卡片其他位置不收起、不取消钉住；只有再点图钉按钮才解除
     if (pinnedIds[id] && d.open) { e.preventDefault(); return; }
     setTimeout(function(){ handleUserToggle(d); }, 0);
   }
 }
 $('list').addEventListener('click', onRowClick);
-$('submit-btn').addEventListener('click', ()=>{ if(SITE.submitForm){open(SITE.submitForm,'_blank');} else {alert('请先填入提交表单链接（网页顶部 SITE.submitForm）。');} });
+
+// 右上角菜单
+const menuBtn = $('menu-btn'), menuPop = $('menu-pop');
+function closeMenu(){
+  if (!menuPop || menuPop.hidden) return;
+  menuPop.hidden = true;
+  menuBtn.setAttribute('aria-expanded', 'false');
+}
+function toggleMenu(){
+  const openNow = menuPop.hidden;
+  menuPop.hidden = !openNow;
+  menuBtn.setAttribute('aria-expanded', openNow ? 'true' : 'false');
+}
+menuBtn.addEventListener('click', e=>{ e.stopPropagation(); toggleMenu(); });
+document.addEventListener('click', e=>{ if (!e.target.closest('.menu-wrap')) closeMenu(); });
+document.addEventListener('keydown', e=>{ if (e.key === 'Escape') closeMenu(); });
+menuPop.addEventListener('click', e=>{
+  const item = e.target.closest('[data-menu]'); if (!item) return;
+  const action = item.getAttribute('data-menu');
+  closeMenu();
+  if (action === 'submit') {
+    if (SITE.submitForm) open(SITE.submitForm, '_blank');
+    else alert('请先填入提交表单链接（网页顶部 SITE.submitForm）。');
+  } else if (action === 'feedback') {
+    if (SITE.feedbackForm) open(SITE.feedbackForm, '_blank');
+    else alert('请先填入反馈表单链接（网页顶部 SITE.feedbackForm）。');
+  }
+});
 var SUN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 var MOON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>';
 function syncThemeBtn(){
   var b = $('theme-btn'); if(!b) return;
   var dark = document.documentElement.getAttribute('data-theme') === 'dark';
   b.innerHTML = dark ? SUN_SVG : MOON_SVG;
-  b.setAttribute('data-tip', dark ? '切换到白天' : '切换到夜间');
+  b.setAttribute('aria-label', dark ? '切换到白天' : '切换到夜间');
 }
 $('theme-btn').addEventListener('click', ()=>{
   var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -522,6 +571,115 @@ $('theme-btn').addEventListener('click', ()=>{
   try{ localStorage.setItem('theme', next); }catch(e){}
   syncThemeBtn();
 });
+
+// —— 全局唯一气泡：仅桌面端悬停/键盘聚焦时出现，只放在内容区右侧的页面留白中；留白不够就不显示，绝不遮挡任何内容 ——
+const tipPop = $('tip-pop');
+const HOVER_FINE = !!(window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches);
+let tipEl = null, tipPending = null, tipTimer = null;
+function tipLabel(el){
+  if (!el) return '';
+  if (el.classList.contains('tri')) {
+    const d = el.closest('details');
+    return d && d.open ? '点击收起' : '点击展开';
+  }
+  return el.getAttribute('data-tip') || '';
+}
+function hideTip(){
+  clearTimeout(tipTimer); tipTimer = null;
+  tipEl = null; tipPending = null;
+  if (tipPop) tipPop.classList.remove('show');
+}
+function placeTip(el){
+  if (!HOVER_FINE || !tipPop) return;
+  const text = tipLabel(el);
+  if (!text) { hideTip(); return; }
+  tipEl = el;
+  tipPop.textContent = text;
+  tipPop.style.left = '-9999px';
+  tipPop.style.top = '0px';
+  tipPop.classList.add('show');
+  tipPop.classList.remove('arr-r');
+  const r = el.getBoundingClientRect();
+  const w = tipPop.offsetWidth, h = tipPop.offsetHeight;
+  const wrap = document.querySelector('.wrap');
+  const wr = wrap ? wrap.getBoundingClientRect() : null;
+  const cw = document.documentElement.clientWidth || window.innerWidth;
+  const pad = 8, gap = 10;
+  const row = el.closest('details.rowcard');
+  const summary = row ? row.querySelector('summary') : null;
+  let left = null, arrowRight = false, canFallback = true;
+
+  if (el.classList.contains('tri')) {
+    // 左侧箭头：气泡贴在卡片左侧空白处，箭头朝右指向它
+    canFallback = false;
+    if (wr) {
+      const cardLeft = wr.left + 16; // .wrap 左右内边距 16px
+      const c = cardLeft - gap - w;
+      if (c >= pad) { left = c; arrowRight = true; }
+    }
+  } else if (summary && el.closest('summary')) {
+    const srow = summary.querySelector('.srow');
+    const rowend = summary.querySelector('.rowend');
+    const chips = srow ? srow.querySelector('.rowchips') : null;
+    const contentRight = chips ? chips.getBoundingClientRect().right : (srow ? srow.getBoundingClientRect().left : 0);
+    if (el.closest('.rowend') && rowend) {
+      // 徽章 / 争议 / 图钉：优先放在本行右侧的空白里，紧贴触发元素左侧
+      const prev = el.previousElementSibling;
+      const minLeft = (prev ? prev.getBoundingClientRect().right : contentRight) + gap;
+      const c = r.left - gap - w;
+      if (c >= minLeft) { left = c; arrowRight = true; }
+    } else if (rowend) {
+      // 平台字母 / 状态 / +N：放在本行标签组右侧的空白里
+      const rightLimit = rowend.getBoundingClientRect().left - gap;
+      const c = contentRight + gap;
+      if (c + w <= rightLimit) { left = c; }
+    }
+  }
+
+  if (left === null) {
+    // 兜底：放到内容区右侧留白；不足就直接不弹，避免压住任何文字或控件
+    if (!canFallback || !wr) { hideTip(); return; }
+    if (cw - wr.right < w + gap + pad) { hideTip(); return; }
+    left = wr.right + gap;
+  }
+  const top = Math.max(pad, Math.min(r.top + r.height / 2 - h / 2, window.innerHeight - h - pad));
+  tipPop.style.left = Math.round(left) + 'px';
+  tipPop.style.top = Math.round(top) + 'px';
+  tipPop.classList.toggle('arr-r', arrowRight);
+}
+function scheduleTip(el){
+  if (!HOVER_FINE || !el) return;
+  if (el === tipEl || el === tipPending) return;
+  hideTip();
+  tipPending = el;
+  tipTimer = setTimeout(function(){ tipTimer = null; tipPending = null; placeTip(el); }, 350);
+}
+document.addEventListener('pointerover', function(e){
+  const el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+  if (el) scheduleTip(el);
+});
+document.addEventListener('pointerout', function(e){
+  const el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+  if (!el) return;
+  const to = e.relatedTarget;
+  if (to && el.contains(to)) return;
+  if (el === tipEl || el === tipPending) hideTip();
+});
+document.addEventListener('focusin', function(e){
+  const el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+  if (!el || !HOVER_FINE) return;
+  let visible = false;
+  try { visible = el.matches(':focus-visible'); } catch(err) {}
+  if (visible) { hideTip(); placeTip(el); }
+});
+document.addEventListener('focusout', function(e){
+  const el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+  if (el) hideTip();
+});
+window.addEventListener('scroll', hideTip, {passive:true});
+window.addEventListener('resize', hideTip);
+document.addEventListener('click', hideTip);
+
 syncThemeBtn();
 init();
 </script>
