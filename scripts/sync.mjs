@@ -166,6 +166,17 @@ async function main() {
   const subs = cfg.submitTableId ? await listRecords(token, cfg.submitTableId) : [];
   const feeds = cfg.feedbackTableId ? await listRecords(token, cfg.feedbackTableId) : [];
 
+    // 诊断：打印两张表实际返回的字段名（列名对不上时一眼可见）
+  if (subs.length) {
+    console.log('提交表字段名:', JSON.stringify(Object.keys(subs[0].fields || {})));
+  } else {
+    console.log('提交表: 0 条记录（检查 FEISHU_SUBMIT_TABLE_ID 是否填对/表里是否真有空行）');
+  }
+  if (feeds.length) {
+    console.log('反馈表字段名:', JSON.stringify(Object.keys(feeds[0].fields || {})));
+  }
+
+
   const now = Date.now();
   const rejected = [];
   const accepted = [];
