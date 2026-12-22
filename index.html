@@ -174,6 +174,9 @@
   .rowcard .detail .fcontent{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 4px;min-width:0;line-height:1.5;word-break:break-word}
   .rowcard .detail .fcontent a{margin-right:0}
   .rowcard .detail .dnone{color:var(--muted);font-size:12px}
+  /* 已采纳反馈：展开详情里与其它字段同款的小号灰字行 */
+  .rowcard .detail .fbfields{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 14px;min-width:0;max-width:100%}
+  .rowcard .detail .fbrow{max-width:100%}
   .pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 0;font-size:13px;color:var(--muted)}
   .pager select{font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:4px 26px 4px 10px;background:var(--card);color:var(--text)}
   .pager .selchev{right:8px}
@@ -330,10 +333,25 @@ function card(b){
   }
   const statusChip = b.status ? `<span class="chip status">${esc(b.status)}</span>` : '';
   const derivField = deriv ? `<div class="field"><span class="flabel">衍生</span><span class="fcontent rowchips">${deriv}</span></div>` : '';
+  // 已采纳（飞书反馈表「处理 = 有效」）的反馈：展开后才显示，小号灰字，与其它详情字段同款
+  const fbItems = (Array.isArray(b.feedbacks) ? b.feedbacks : [])
+    .filter(x => x && (x.type === '纠错' || x.type === '补充') && x.text)
+    .map(x => {
+      const full = String(x.text).replace(/\s+/g, ' ').trim();
+      const shown = full.length > 60 ? full.slice(0, 60) + '…' : full;
+      return `<span class="field fbrow"><span class="flabel">${esc(x.type)}</span><span class="fcontent"${full.length > 60 ? ` title="${esc(full)}"` : ''}>${esc(shown)}</span></span>`;
+    });
+  let fbFields = '';
+  if (fbItems.length) {
+    const restFb = fbItems.slice(2);
+    fbFields = `<span class="fbfields">${fbItems.slice(0,2).join('')}` +
+      (restFb.length ? `<span class="moreitems" hidden>${restFb.join('')}</span><button type="button" class="morebtn" data-more="1" aria-label="显示全部反馈">+${restFb.length}</button>` : '') +
+      `</span>`;
+  }
   const zline = (b.title_zh || aliasList.length)
     ? `<span class="zhline">${b.title_zh ? `<span class="zh2">${esc(b.title_zh)}</span>` : ''}${aliasList.length ? `<span class="moretag" data-tip="另有 ${aliasList.length} 个译名">+${aliasList.length}</span>` : ''}</span>`
     : '';
-  const hasDetail = !!(derivField || aliases || direct);
+  const hasDetail = !!(derivField || aliases || direct || fbFields);
   return `<details class="rowcard" data-id="${esc(b.id)}">
     <summary>
       <span class="tri" data-tip="点击展开"></span>
@@ -348,6 +366,7 @@ function card(b){
       ${derivField}
       ${aliases}
       ${direct ? `<div class="field"><span class="flabel">链接</span><span class="fcontent">${direct}</span></div>` : ''}
+      ${fbFields}
       ${hasDetail ? '' : '<span class="dnone">暂无更多信息</span>'}
     </div>
   </details>`;
