@@ -159,10 +159,10 @@
   .pgjump{display:inline-flex;align-items:center;gap:4px;margin-left:6px}
   .pgjump input{width:56px;font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:4px 6px;background:var(--card);color:var(--text);text-align:center}
   .psize{display:inline-flex;align-items:center;gap:4px}
-  /* 统一聚焦样式：去掉各浏览器默认的黑色/系统色描边，改用站内主题色 */
+  /* 统一聚焦样式：去掉各浏览器默认的黑色/系统色描边，统一使用主题黄 */
   input,select,button,a,summary{outline:none}
-  input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
-  button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  input:focus,select:focus{border-color:var(--brand-fill);box-shadow:0 0 0 1px var(--brand-fill)}
+  button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--brand-fill);outline-offset:2px}
   /* 触摸设备不显示气泡 */
   @media (hover:none){ #tip-pop{display:none !important} }
   /* 移动端：窄屏排版 */
