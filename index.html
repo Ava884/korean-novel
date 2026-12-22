@@ -41,8 +41,8 @@
     --shadow-open:0 6px 18px rgba(0,0,0,.45);
     --dim-text:#8E8D89; --dim-muted:#7C7B77; --dim-line:#28282C; --dim-tag-bg:#252528; --dim-tag-text:#7F7E7A;
   }
-  *{box-sizing:border-box}
-  html{overflow-y:scroll}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{overflow-y:scroll;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei","Malgun Gothic","Noto Sans KR",sans-serif;
        background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
   .wrap{max-width:960px;margin:0 auto;padding:20px 16px 60px}
@@ -107,7 +107,7 @@
   .pinbtn.on{color:var(--brand);background:var(--hover);border-color:var(--line-strong)}
   .pinbtn.on svg{fill:currentColor}
   details.rowcard > summary{position:relative;list-style:none;display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;cursor:pointer;padding:12px 16px;border-radius:var(--r)}
-  details.rowcard > summary:hover{background:var(--hover)}
+  details.rowcard > summary:hover,details.rowcard > summary:active{background:var(--hover)}
   details.rowcard[open] > summary,details.rowcard[open] > summary:hover{background:transparent}
   details.rowcard > summary::-webkit-details-marker{display:none}
   .tri{position:relative;font-size:21px;line-height:1;color:var(--muted);flex:none;align-self:center;cursor:pointer;transition:color .15s}
@@ -159,6 +159,10 @@
   .pgjump{display:inline-flex;align-items:center;gap:4px;margin-left:6px}
   .pgjump input{width:56px;font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:4px 6px;background:var(--card);color:var(--text);text-align:center}
   .psize{display:inline-flex;align-items:center;gap:4px}
+  /* 统一聚焦样式：去掉各浏览器默认的黑色/系统色描边，改用站内主题色 */
+  input,select,button,a,summary{outline:none}
+  input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+  button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
   /* 触摸设备不显示气泡 */
   @media (hover:none){ #tip-pop{display:none !important} }
   /* 移动端：窄屏排版 */
@@ -204,7 +208,7 @@
   <section class="notice"><b>公告</b>　本站资料为网友共同整理，仅供参考。发现错误可点右上角菜单中的「补充 / 纠错」反馈。列表标记：✓ 已核实(经管理员确认或长时间无人报错)　? 待核实　! 有争议　× 已下架</section>
 
   <div class="bar">
-    <input id="q" type="search" placeholder="搜索韩文书名或中文译名…">
+    <input id="q" type="search" placeholder="搜索韩文书名或中文译名…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
     <select id="f-platform"><option value="">全部平台</option></select>
     <select id="f-status"><option value="">全部状态</option></select>
     <button id="reset" class="btn ghost">清除</button>
