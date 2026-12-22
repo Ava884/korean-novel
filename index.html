@@ -133,7 +133,6 @@
   .pgjump{display:inline-flex;align-items:center;gap:4px;margin-left:6px}
   .pgjump input{width:56px;font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:4px 6px;background:var(--card);color:var(--text);text-align:center}
   .psize{display:inline-flex;align-items:center;gap:4px}
-  .ko-full{display:none}
   /* 触摸设备不显示悬停气泡，避免点按后残留遮挡 */
   @media (hover:none){ [data-tip]::after{display:none !important} }
   /* 移动端：窄屏排版 */
@@ -145,15 +144,16 @@
     .seg{flex-wrap:wrap}
     .seg button{padding:7px 14px}
     details.rowcard > summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:6px;row-gap:0;align-items:start;padding:11px 12px}
-    .tri{margin-top:2px}
+    .tri{align-self:start;margin-top:1px}
     .srow{flex-direction:column;align-items:stretch;gap:3px}
     .srow .ko{font-size:15px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-word}
     .srow .zh2{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+    /* 展开后去掉省略号，原位显示完整书名 */
+    details.rowcard[open] .srow .ko,details.rowcard[open] .srow .zh2{display:block;-webkit-line-clamp:unset;overflow:visible}
     .rowend{margin-left:0;align-self:start;gap:4px}
     .rowend .badge{font-size:11px;padding:2px 6px;white-space:nowrap}
     .pinbtn{width:30px;height:30px}
     .rowcard .detail{padding:2px 12px 12px}
-    .ko-full{display:flex}
     .pager{gap:4px}
     .pgjump{margin-left:0}
   }
@@ -245,7 +245,6 @@ function card(b){
       <span class="rowend">${disputed}${verdict}<button type="button" class="pinbtn tip-b" data-pin="1" aria-label="钉住本条" aria-pressed="false" data-tip="钉住本条，保持展开">${PIN_SVG}</button></span>
     </summary>
     <div class="detail">
-      <div class="field ko-full"><span class="flabel">韩文书名</span><span>${esc(b.title_ko)}</span></div>
       ${derivField}
       ${aliases}
       ${direct ? `<div class="field"><span class="flabel">链接</span>${direct}</div>` : ''}
