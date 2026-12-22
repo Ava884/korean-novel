@@ -347,5 +347,24 @@
     "updated_at": "2026-12-21",
     "urls": [],
     "disputed": false
+  },
+  {
+    "id": "s_reczz28oHBoD6iYg",
+    "title_ko": "测试",
+    "title_zh": "测试",
+    "title_zh_aliases": [],
+    "platforms": [
+      "RidiBooks"
+    ],
+    "status": "完结",
+    "derivatives": [],
+    "url": "https://ridibooks.com/library/books/5366465/",
+    "urls": [
+      "https://ridibooks.com/library/books/5366465/"
+    ],
+    "verified": "待核实",
+    "disputed": false,
+    "submitted_at": "2026-12-21T17:09:29.000Z",
+    "updated_at": "2026-12-22T07:29:46.680Z"
   }
 ]
