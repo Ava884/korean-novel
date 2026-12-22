@@ -1,0 +1,49 @@
+name: Sync from Feishu
+
+on:
+  schedule:
+    # 每 3 小时执行一次（UTC；GitHub 实际运行可能有延迟）
+    # 每次约 3 次飞书接口调用（取 token + 读两张表），每月约 700+ 次，留足个人版月额度余量
+    - cron: '0 */3 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+# 同一个时间只跑一个同步，避免手动触发和定时任务同时 push 冲突
+concurrency:
+  group: sync-from-feishu
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 运行同步
+        env:
+          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+          FEISHU_APP_TOKEN: ${{ secrets.FEISHU_APP_TOKEN }}
+          FEISHU_SUBMIT_TABLE_ID: ${{ secrets.FEISHU_SUBMIT_TABLE_ID }}
+          FEISHU_FEEDBACK_TABLE_ID: ${{ secrets.FEISHU_FEEDBACK_TABLE_ID }}
+          WHITELIST_DOMAINS: ${{ secrets.WHITELIST_DOMAINS }}
+          THRESHOLD_DAYS: ${{ secrets.THRESHOLD_DAYS }}
+        run: node scripts/sync.mjs
+
+      - name: 提交更新
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add books.json books.js
+          if git diff --cached --quiet; then
+            echo "无变化，跳过提交"
+          else
+            git commit -m "sync: 更新 books.json"
+            git push
+          fi

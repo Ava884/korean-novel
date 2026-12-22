@@ -64,30 +64,20 @@
   .seg button.on{background:var(--brand-fill);color:var(--on-brand);border-color:var(--brand-fill)}
   .meta{color:var(--muted);font-size:13px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:10px 0;box-shadow:var(--shadow)}
-  .card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-  .ko{font-size:17px;font-weight:600}
-  .zh{color:var(--muted);font-size:14px;margin-top:2px}
   .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;font-weight:600}
   .b-ok{background:var(--ok-bg);color:var(--ok-text)}
   .b-wait{background:var(--wait-bg);color:var(--wait-text)}
   .b-down{background:var(--down-bg);color:var(--down-text)}
-  .chips{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
   .chip{font-size:12px;padding:3px 9px;border-radius:var(--r-sm);background:var(--tag-platform-bg);color:var(--tag-platform-text)}
   .chip.status{background:var(--tag-status-bg);color:var(--tag-status-text)}
   .chip.deriv{background:var(--tag-deriv-bg);color:var(--tag-deriv-text)}
   .links{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
-  .links a{color:var(--brand);text-decoration:none}
-  .links a:hover{text-decoration:underline}
   .linkbtn{background:none;border:none;padding:0;cursor:pointer;color:var(--brand);font:inherit;font-size:13px}
   .linkbtn:hover{text-decoration:underline}
-  .ext{color:var(--muted);font-size:12px}
-  footer{margin-top:24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
-  .note{color:var(--muted);font-size:12px;margin-top:4px}
   .notice{background:var(--notice-bg);border:1px solid var(--notice-line);color:var(--notice-text);border-radius:var(--r);
           padding:10px 14px;font-size:13px;margin:14px 0 0;line-height:1.6}
   .field{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:2px}
   .flabel{font-size:12px;color:var(--muted);flex:none}
-  .fgroup{display:inline-flex;align-items:center;gap:6px;margin-right:12px}
   #list{display:flex;flex-direction:column;background:transparent}
   .empty{background:var(--card);border-radius:var(--r);color:var(--muted);font-size:13px;padding:20px 16px}
   details.rowcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:-10px 0 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -118,12 +108,27 @@
   .tip-t::after{left:-4px;top:auto;bottom:calc(100% + 10px);transform:none}
   details.rowcard[open] .tri::after{content:"点击收起"}
   .srow{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;flex:1;min-width:0}
-  .srow .ko{font-size:15px}
-  .srow .zh2{color:var(--muted);font-size:13px}
+  .srow .ko{font-size:15px;font-weight:600;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .zhline{display:inline-flex;align-items:baseline;gap:4px;min-width:0;max-width:100%}
+  .srow .zh2{color:var(--muted);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 展开后原位去掉省略号，显示完整书名/译名 */
+  details.rowcard[open] .srow .ko,details.rowcard[open] .srow .zh2{white-space:normal;overflow:visible}
+  .moretag{flex:none;font-size:11px;line-height:1.5;padding:0 5px;border-radius:999px;background:var(--tag-platform-bg);color:var(--muted);font-weight:600}
+  .morebtn{display:inline-flex;align-items:center;justify-content:center;margin-left:4px;padding:0 7px;height:20px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--brand);font:inherit;font-size:12px;line-height:1;cursor:pointer;vertical-align:baseline}
+  .morebtn:hover{background:var(--hover)}
+  .moreitems[hidden]{display:none}
   .rowchips{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
   .rowchips .chip{font-size:11px;padding:1px 7px}
+  .pbadge{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:5px;font-size:11px;font-weight:700;line-height:1;flex:none}
+  .pbadge.k{background:#FEE500;color:#3C1E1E}
+  .pbadge.r{background:#2F6BFF;color:#fff}
+  .pbadge.n{background:#03C75A;color:#fff}
   .rowend{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
   .rowcard .detail{padding:2px 16px 14px;display:flex;flex-direction:column;gap:6px}
+  .rowcard .detail .field{align-items:baseline;gap:8px}
+  .rowcard .detail .flabel{flex:0 0 2em}
+  .rowcard .detail .fcontent{min-width:0;line-height:1.7;word-break:break-word}
+  .rowcard .detail .fcontent a{margin-right:8px}
   .pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 0;font-size:13px;color:var(--muted)}
   .pager select{font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:4px 10px;background:var(--card);color:var(--text)}
   .pgbtn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:var(--r);padding:5px 12px;cursor:pointer;min-width:32px}
@@ -146,10 +151,7 @@
     details.rowcard > summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:6px;row-gap:0;align-items:start;padding:11px 12px}
     .tri{align-self:start;margin-top:1px}
     .srow{flex-direction:column;align-items:stretch;gap:3px}
-    .srow .ko{font-size:15px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-word}
-    .srow .zh2{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
-    /* 展开后去掉省略号，原位显示完整书名 */
-    details.rowcard[open] .srow .ko,details.rowcard[open] .srow .zh2{display:block;-webkit-line-clamp:unset;overflow:visible}
+    .zhline{display:flex}
     .rowend{margin-left:0;align-self:start;gap:4px}
     .rowend .badge{font-size:11px;padding:2px 6px;white-space:nowrap}
     .pinbtn{width:30px;height:30px}
@@ -185,7 +187,7 @@
     <div class="seg" id="view-seg">
       <button data-view="main" class="on">已核实</button>
       <button data-view="pending">待核实</button>
-      <button data-view="bin">回收站</button>
+      <button data-view="bin" style="display:none">回收站</button>
     </div>
   </div>
 
@@ -201,8 +203,9 @@ const SITE = {
 };
 
 const PLATFORMS = ['KakaoPage','Ridibooks','NaverSeries'];
+const PLATFORM_SHORT = {'KakaoPage':{s:'K',c:'k'},'Ridibooks':{s:'R',c:'r'},'NaverSeries':{s:'N',c:'n'}};
 const STATUSES = ['连载','完结','停更','未知'];
-const VERIFY_LABEL = {'已核实':'已核实','待核实':'待核实','已下架':'已下架'};
+const VERIFY_LABEL = {'已核实':'✓ 已核实','待核实':'? 待核实','已下架':'× 已下架'};
 
 let ALL = [];
 let view = 'main';
@@ -221,25 +224,44 @@ function badgeClass(v){
 }
 const PIN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>';
 function card(b){
-  const plat = (b.platforms||[]).map(p=>`<span class="chip">${esc(p)}</span>`).join('');
+  const plat = (b.platforms||[]).map(p=>{
+    const m = PLATFORM_SHORT[p];
+    return m ? `<span class="pbadge ${m.c}" title="${esc(p)}" aria-label="${esc(p)}">${m.s}</span>` : `<span class="chip">${esc(p)}</span>`;
+  }).join('');
   const deriv = (b.derivatives||[]).map(d=>`<span class="chip deriv">${esc(d)}</span>`).join('');
   const verdict = `<span class="badge ${badgeClass(b.verified)}">${esc(VERIFY_LABEL[b.verified]||b.verified)}</span>`;
-  const disputed = b.disputed ? `<span class="chip status" style="background:var(--down-bg);color:var(--down-text)">有争议</span>` : '';
+  const disputed = b.disputed ? `<span class="chip status" style="background:var(--down-bg);color:var(--down-text)">! 有争议</span>` : '';
   const urls = (Array.isArray(b.urls) && b.urls.length) ? b.urls : (b.url ? [b.url] : []);
-  const direct = urls.map(u=>{
+  const linkItems = urls.map(u=>{
     let host=''; try{ host = new URL(u).hostname; }catch(e){}
     return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host||'官网链接')} ↗</a>`;
-  }).join('');
-  const aliases = (b.title_zh_aliases && b.title_zh_aliases.length)
-    ? `<div class="field"><span class="flabel">又名</span><span>${esc(b.title_zh_aliases.join('、'))}</span></div>` : '';
+  });
+  let direct = '';
+  if (linkItems.length) {
+    const restLinks = linkItems.slice(2);
+    direct = linkItems.slice(0,2).join('') +
+      (restLinks.length ? `<span class="moreitems" hidden>${restLinks.join('')}</span><button type="button" class="morebtn" data-more="1" aria-label="显示全部链接">+${restLinks.length}</button>` : '');
+  }
+  const aliasList = (b.title_zh_aliases || []).filter(Boolean);
+  let aliases = '';
+  if (aliasList.length) {
+    const restAlias = aliasList.slice(2);
+    const firstPart = aliasList.slice(0,2).map(a=>esc(a)).join('、');
+    aliases = `<div class="field"><span class="flabel">又名</span><span class="fcontent">${firstPart}` +
+      (restAlias.length ? `<span class="moreitems" hidden>、${restAlias.map(a=>esc(a)).join('、')}</span><button type="button" class="morebtn" data-more="1" aria-label="显示全部译名">+${restAlias.length}</button>` : '') +
+      `</span></div>`;
+  }
   const statusChip = b.status ? `<span class="chip status">${esc(b.status)}</span>` : '';
-  const derivField = deriv ? `<div class="field"><span class="flabel">衍生</span><span class="rowchips">${deriv}</span></div>` : '';
+  const derivField = deriv ? `<div class="field"><span class="flabel">衍生</span><span class="fcontent rowchips">${deriv}</span></div>` : '';
+  const zline = (b.title_zh || aliasList.length)
+    ? `<span class="zhline">${b.title_zh ? `<span class="zh2">${esc(b.title_zh)}</span>` : ''}${aliasList.length ? `<span class="moretag" title="另有 ${aliasList.length} 个译名">+${aliasList.length}</span>` : ''}</span>`
+    : '';
   return `<details class="rowcard" data-id="${esc(b.id)}">
     <summary>
       <span class="tri tip-t" data-tip="点击展开"></span>
       <span class="srow">
         <span class="ko">${esc(b.title_ko)}</span>
-        ${b.title_zh ? `<span class="zh2">${esc(b.title_zh)}</span>` : ''}
+        ${zline}
         <span class="rowchips">${plat}${statusChip}</span>
       </span>
       <span class="rowend">${disputed}${verdict}<button type="button" class="pinbtn tip-b" data-pin="1" aria-label="钉住本条" aria-pressed="false" data-tip="钉住本条，保持展开">${PIN_SVG}</button></span>
@@ -247,7 +269,7 @@ function card(b){
     <div class="detail">
       ${derivField}
       ${aliases}
-      ${direct ? `<div class="field"><span class="flabel">链接</span>${direct}</div>` : ''}
+      ${direct ? `<div class="field"><span class="flabel">链接</span><span class="fcontent">${direct}</span></div>` : ''}
       <div class="links">
         <button class="linkbtn" data-report="1" data-target="${esc(urls[0] || b.title_ko)}">补充 / 纠错</button>
       </div>
@@ -293,7 +315,9 @@ function render(){
   });
   [['main','已核实'],['pending','待核实'],['bin','回收站']].forEach(([v,label])=>{
     const el = document.querySelector(`#view-seg button[data-view="${v}"]`);
-    if (el) el.textContent = cnt[v] ? `${label} ${cnt[v]}` : label;
+    if (!el) return;
+    el.textContent = cnt[v] ? `${label} ${cnt[v]}` : label;
+    if (v === 'bin') el.style.display = cnt.bin ? '' : 'none'; // 回收站空的就不显示入口
   });
   renderPager(total, totalPages);
   afterRenderRows();
@@ -440,6 +464,13 @@ function copyText(t){
   ta.remove();
 }
 function onRowClick(e){
+  const mb = e.target.closest('.morebtn');
+  if (mb) {
+    e.preventDefault();
+    const rest = mb.parentElement && mb.parentElement.querySelector('.moreitems');
+    if (rest) { rest.hidden = false; mb.remove(); }
+    return;
+  }
   const pb = e.target.closest('.pinbtn');
   if (pb) {
     e.preventDefault();

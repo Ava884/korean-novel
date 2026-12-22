@@ -9,10 +9,21 @@ const cfg = {
   appToken: process.env.FEISHU_APP_TOKEN || '',
   submitTableId: process.env.FEISHU_SUBMIT_TABLE_ID || '',
   feedbackTableId: process.env.FEISHU_FEEDBACK_TABLE_ID || '',
-  adminCodes: JSON.parse(process.env.ADMIN_CODES || '[]'),       // [{name, code}]
   whitelist: JSON.parse(process.env.WHITELIST_DOMAINS || '["page.kakao.com","ridibooks.com","series.naver.com"]'),
   thresholdDays: Number(process.env.THRESHOLD_DAYS || 14),
 };
+
+// 平台名归一化（表单里可能写成 RidiBooks / ridibooks 等大小写变体）
+const PLATFORM_MAP = {
+  kakaopage: 'KakaoPage', 'page.kakao.com': 'KakaoPage', kakao: 'KakaoPage',
+  ridibooks: 'Ridibooks', 'ridibooks.com': 'Ridibooks', ridi: 'Ridibooks',
+  naverseries: 'NaverSeries', 'series.naver.com': 'NaverSeries', naver: 'NaverSeries',
+};
+function canonPlatform(v) {
+  const s = str(v);
+  if (!s) return '';
+  return PLATFORM_MAP[normalize(s).replace(/\s+/g, '')] || s;
+}
 
 // 字段名（与飞书表列名保持一致）
 const F = {
@@ -26,8 +37,6 @@ const F = {
   submitTime: '提交时间',
   feedbackTarget: '书名',
   feedbackAction: '操作类型',
-  feedbackReason: '备注',
-  feedbackTime: '提交时间',
 };
 
 function str(v) {
@@ -90,7 +99,7 @@ function parseUrls(raw) {
   return [...new Set(out)];
 }
 function splitAliases(raw) {
-  return [...new Set(String(raw || '').split(/[\n\r、／|;；]+/).map(s => s.trim()).filter(Boolean))];
+  return [...new Set(String(raw || '').split(/[\n\r、／|;；/]+/).map(s => s.trim()).filter(Boolean))];
 }
 // 「中文译名」一格可写多个：优先用书名号《》包起来；没写书名号则按 / 、／ 或换行拆
 function splitZhNames(raw) {
@@ -99,7 +108,7 @@ function splitZhNames(raw) {
   const quoted = [...s.matchAll(/《([^《》]+)》/g)].map(m => m[1].trim()).filter(Boolean);
   const names = quoted.length
     ? quoted
-    : s.split(/\n|\r|、|／|\/|\s*\/\s*/).map(x => x.replace(/[《》]/g, '').trim());
+    : s.split(/[\n\r、／/]+/).map(x => x.replace(/[《》]/g, '').trim());
   return [...new Set(names.filter(Boolean))];
 }
 
@@ -119,7 +128,14 @@ function normalize(s) {
   return String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 function key(url) {
-  return normalize(url) + '|' + hostOf(url);
+  const s = String(url || '').trim();
+  try {
+    const u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s);
+    // 协议和域名不区分大小写，路径/参数保持原样，末尾斜杠忽略
+    return u.protocol + '//' + u.hostname.toLowerCase() + u.pathname.replace(/\/+$/, '') + u.search;
+  } catch {
+    return s + '|' + hostOf(s);
+  }
 }
 
 async function getToken() {
@@ -155,7 +171,8 @@ async function main() {
   const base = existsSync(BASE_PATH) ? JSON.parse(readFileSync(BASE_PATH, 'utf8')) : [];
   const allBooks = base.map(b => {
     const urls = Array.isArray(b.urls) ? b.urls.slice() : (b.url ? [b.url] : []);
-    return { ...b, urls };
+    const platforms = [...new Set((b.platforms || []).map(canonPlatform).filter(Boolean))];
+    return { ...b, urls, platforms };
   });
 
   const titleIndex = new Map();
@@ -166,21 +183,9 @@ async function main() {
   const subs = cfg.submitTableId ? await listRecords(token, cfg.submitTableId) : [];
   const feeds = cfg.feedbackTableId ? await listRecords(token, cfg.feedbackTableId) : [];
 
-    // 诊断：打印两张表实际返回的字段名（列名对不上时一眼可见）
-  if (subs.length) {
-    console.log('提交表字段名:', JSON.stringify(Object.keys(subs[0].fields || {})));
-  } else {
-    console.log('提交表: 0 条记录（检查 FEISHU_SUBMIT_TABLE_ID 是否填对/表里是否真有空行）');
-  }
-  if (feeds.length) {
-    console.log('反馈表字段名:', JSON.stringify(Object.keys(feeds[0].fields || {})));
-  }
-
-
   const now = Date.now();
   const rejected = [];
   const accepted = [];
-  const seenTitles = new Set();
 
   // 1) 处理提交表
   for (const s of subs) {
@@ -200,8 +205,11 @@ async function main() {
 
     const tNorm = normalize(title);
     const existing = titleIndex.get(tNorm);
+    const t = ts(fld[F.submitTime]) || ts(s.created_time) || now;
+    const days = (now - t) / 86400000;
 
-    // 同名书：视为“补充链接/别名”，合并进已有条目，不新建
+    // 同名书：视为“补充链接/别名”，合并进已有条目，不新建；
+    // 之前同步进来的「待核实」书，满 14 天后在这里升级为「已核实」
     if (existing) {
       for (const u of urls) if (!existing.urls.includes(u)) existing.urls.push(u);
       if (!existing.url && existing.urls.length) existing.url = existing.urls[0];
@@ -210,23 +218,24 @@ async function main() {
         for (const a of zhAliases) if (!cur.includes(a)) cur.push(a);
         existing.title_zh_aliases = cur;
       }
+      if (existing.verified === '待核实' && days >= cfg.thresholdDays) {
+        existing.verified = '已核实';
+        existing.updated_at = new Date().toISOString();
+      }
       continue;
     }
 
-    if (seenTitles.has(tNorm) || urls.some(u => knownUrls.has(key(u)))) {
+    if (urls.some(u => knownUrls.has(key(u)))) {
       rejected.push({ reason: '重复提交', title, rawUrl });
       continue;
     }
-
-    const t = ts(fld[F.submitTime]) || ts(s.created_time) || now;
-    const days = (now - t) / 86400000;
 
     const entry = {
       id: 's_' + (s.record_id || String(accepted.length)),
       title_ko: title,
       title_zh: titleZh,
       title_zh_aliases: zhAliases,
-      platforms: listOf(fld[F.submitPlatform]),
+      platforms: [...new Set(listOf(fld[F.submitPlatform]).map(canonPlatform).filter(Boolean))],
       status: str(fld[F.submitStatus]) || '未知',
       derivatives: listOf(fld[F.submitDeriv]),
       url: urls[0],
@@ -238,7 +247,6 @@ async function main() {
     };
     accepted.push(entry);
     titleIndex.set(tNorm, entry);
-    seenTitles.add(tNorm);
     for (const u of urls) knownUrls.add(key(u));
   }
 
@@ -264,8 +272,6 @@ async function main() {
     if (!fbByBook.has(book)) fbByBook.set(book, []);
     fbByBook.get(book).push({
       actions: listOf(fld[F.feedbackAction]),
-      reason: str(fld[F.feedbackReason]),
-      time: ts(fld[F.feedbackTime]) || ts(f.created_time),
     });
   }
 
