@@ -43,6 +43,9 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{overflow-y:scroll;-webkit-tap-highlight-color:transparent}
+  /* 图标：<symbol> 定义在 body 顶部，这里统一控制描边/颜色/尺寸语境 */
+  .sprite{position:absolute;width:0;height:0;overflow:hidden}
+  .ic{display:inline-block;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
   body{margin:0;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei","Malgun Gothic","Noto Sans KR",sans-serif;
        background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
   .wrap{max-width:960px;margin:0 auto;padding:20px 16px 60px}
@@ -52,21 +55,25 @@
   .bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px;align-items:center}
   input,select,button{font-family:inherit;font-size:14px;line-height:1.4;border:1px solid var(--line);border-radius:var(--r);
       padding:8px 12px;background:var(--card);color:var(--text)}
-  select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:32px;
-      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8a90' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-      background-repeat:no-repeat;background-position:right 12px center;background-size:12px}
+  select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:30px}
+  .selwrap{position:relative;display:inline-flex;align-items:center;flex:none}
+  .selwrap select{width:100%}
+  .selchev{position:absolute;right:10px;top:50%;width:12px;height:12px;margin-top:-6px;pointer-events:none;color:var(--muted)}
   #q{flex:1;min-width:180px}
   #q::placeholder{color:var(--muted)}
   .btn{border:none;cursor:pointer;background:var(--brand-fill);color:var(--on-brand);font-weight:600}
   .btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:400}
   .icon-btn{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
-  #menu-btn svg,#theme-btn svg{display:block}
+  #menu-btn .ic{display:block;width:20px;height:20px;stroke-width:2.1}
+  #theme-btn .ic{display:block;width:18px;height:18px;stroke-width:2}
   .seg{display:inline-flex;gap:8px}
-  .seg button{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:8px 16px;cursor:pointer;color:var(--text)}
+  .seg button{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:8px 16px;cursor:pointer;color:var(--text);min-width:76px;text-align:center}
   .seg button.on{background:var(--brand-fill);color:var(--on-brand);border-color:var(--brand-fill)}
   .meta{color:var(--muted);font-size:13px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:10px 0;box-shadow:var(--shadow)}
-  .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;font-weight:600}
+  /* 状态徽章：统一外圈尺寸，内部一律用 SVG 图标，不依赖系统字体字形 */
+  .badge{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border-radius:50%;font-size:12px;font-weight:600;flex:none}
+  .badge .ic{width:14px;height:14px}
   .b-ok{background:var(--ok-bg);color:var(--ok-text)}
   .b-wait{background:var(--wait-bg);color:var(--wait-text)}
   .b-down{background:var(--down-bg);color:var(--down-text)}
@@ -82,6 +89,7 @@
   .menu-item:hover,.menu-item:focus-visible{background:var(--hover);outline:none}
   .notice{background:var(--notice-bg);border:1px solid var(--notice-line);color:var(--notice-text);border-radius:var(--r);
           padding:10px 14px;font-size:13px;margin:14px 0 0;line-height:1.6}
+  .notice .ic{width:13px;height:13px;vertical-align:-2px;margin:0 1px}
   .field{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:2px}
   .flabel{font-size:12px;color:var(--muted);flex:none}
   #list{display:flex;flex-direction:column;background:transparent}
@@ -105,7 +113,8 @@
   .pinbtn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--muted);cursor:pointer;flex:none}
   .pinbtn:hover{background:var(--hover);border-color:var(--line);color:var(--text)}
   .pinbtn.on{color:var(--brand);background:var(--hover);border-color:var(--line-strong)}
-  .pinbtn.on svg{fill:currentColor}
+  .pinbtn .ic{width:15px;height:15px;stroke-width:1.9}
+  .pinbtn.on .ic{fill:currentColor}
   details.rowcard > summary{position:relative;list-style:none;display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;cursor:pointer;padding:12px 16px;border-radius:var(--r)}
   details.rowcard > summary:hover,details.rowcard > summary:active{background:var(--hover)}
   details.rowcard[open] > summary,details.rowcard[open] > summary:hover{background:transparent}
@@ -151,13 +160,15 @@
   .rowcard .detail .fcontent a{margin-right:0}
   .rowcard .detail .dnone{color:var(--muted);font-size:12px}
   .pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 0;font-size:13px;color:var(--muted)}
-  .pager select{font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:4px 10px;background:var(--card);color:var(--text)}
+  .pager select{font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:4px 26px 4px 10px;background:var(--card);color:var(--text)}
+  .pager .selchev{right:8px}
   .pgbtn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:var(--r);padding:5px 12px;cursor:pointer;min-width:32px}
   .pgbtn.on{background:var(--brand-fill);color:var(--on-brand);border-color:var(--brand-fill)}
   .pgbtn[disabled]{background:transparent;border-color:transparent;color:var(--muted);opacity:.55;cursor:default}
   .pgdot{padding:0 2px}
   .pgjump{display:inline-flex;align-items:center;gap:4px;margin-left:6px}
-  .pgjump input{width:56px;font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:4px 6px;background:var(--card);color:var(--text);text-align:center}
+  /* 用文本输入 + 数字键盘：避免 number 类型为原生微调按钮预留空间，数字才能真正居中 */
+  .pgjump input{width:46px;height:28px;font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:0 4px;background:var(--card);color:var(--text);text-align:center;line-height:26px}
   .psize{display:inline-flex;align-items:center;gap:4px}
   /* 统一聚焦样式：去掉各浏览器默认的黑色/系统色描边，统一使用主题黄 */
   input,select,button,a,summary{outline:none}
@@ -178,15 +189,28 @@
     .srow{flex-direction:column;align-items:stretch;gap:3px}
     .zhline{display:flex}
     .rowend{margin-left:0;align-self:start;gap:4px}
-    .rowend .badge{font-size:11px;padding:2px 6px;white-space:nowrap}
     .pinbtn{width:30px;height:30px}
     .rowcard .detail{padding:0 12px 10px;gap:2px 10px}
     .pager{gap:4px}
     .pgjump{margin-left:0}
   }
 </style>
+<!-- 数据脚本用 defer 与页面并行下载；固定地址，配合 Pages 的 10 分钟缓存 -->
+<script src="books.js" defer></script>
 </head>
 <body>
+<!-- 图标库：全部界面图标集中在这里，样式由 CSS 的 .ic 统一控制（currentColor 跟随文字颜色） -->
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-ok" viewBox="0 0 16 16"><path d="M3.6 8.4l2.9 2.9 5.9-6.8"/></symbol>
+  <symbol id="i-wait" viewBox="0 0 16 16"><path d="M5.9 6.2a2.15 2.15 0 1 1 3.35 1.82c-.75.52-1.25 1.03-1.25 1.43"/><circle cx="8" cy="12.3" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-disputed" viewBox="0 0 16 16"><path d="M8 3.6v5.6"/><circle cx="8" cy="12.2" r=".95" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 12 12"><path d="M2.6 4.4L6 7.8l3.4-3.4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></symbol>
+</svg>
 <div class="wrap">
   <header style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px;flex-wrap:wrap">
     <div>
@@ -196,7 +220,7 @@
     <div style="display:flex;gap:8px;align-items:center">
       <button id="theme-btn" class="btn ghost icon-btn" type="button" aria-label="切换白天/夜间"></button>
       <div class="menu-wrap">
-        <button id="menu-btn" class="btn icon-btn" type="button" aria-label="菜单" aria-haspopup="true" aria-expanded="false" aria-controls="menu-pop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <button id="menu-btn" class="btn icon-btn" type="button" aria-label="菜单" aria-haspopup="true" aria-expanded="false" aria-controls="menu-pop"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
         <div id="menu-pop" class="menu-pop" role="menu" hidden>
           <button type="button" class="menu-item" role="menuitem" data-menu="submit">提交新书</button>
           <button type="button" class="menu-item" role="menuitem" data-menu="feedback">补充 / 纠错</button>
@@ -205,12 +229,12 @@
     </div>
   </header>
 
-  <section class="notice"><b>公告</b>　本站资料为网友共同整理，仅供参考。发现错误可点右上角菜单中的「补充 / 纠错」反馈。列表标记：✓ 已核实(经管理员确认或长时间无人报错)　? 待核实　! 有争议　× 已下架</section>
+  <section class="notice"><b>公告</b>　本站资料为网友共同整理，仅供参考。发现错误可点右上角菜单中的「补充 / 纠错」反馈。列表标记：<svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg> 已核实(经管理员确认或长时间无人报错)　<svg class="ic" aria-hidden="true"><use href="#i-wait"/></svg> 待核实　<svg class="ic" aria-hidden="true"><use href="#i-disputed"/></svg> 有争议　<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> 已下架</section>
 
   <div class="bar">
     <input id="q" type="search" placeholder="搜索韩文书名或中文译名…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-    <select id="f-platform"><option value="">全部平台</option></select>
-    <select id="f-status"><option value="">全部状态</option></select>
+    <span class="selwrap"><select id="f-platform"><option value="">全部平台</option></select><svg class="ic selchev" aria-hidden="true"><use href="#i-chev"/></svg></span>
+    <span class="selwrap"><select id="f-status"><option value="">全部状态</option></select><svg class="ic selchev" aria-hidden="true"><use href="#i-chev"/></svg></span>
     <button id="reset" class="btn ghost">清除</button>
   </div>
 
@@ -222,7 +246,7 @@
     </div>
   </div>
 
-  <div id="list"></div>
+  <div id="list"><div class="empty">加载中…</div></div>
   <div id="pager"></div>
 </div>
 <div id="tip-pop" role="tooltip" aria-hidden="true"></div>
@@ -240,7 +264,7 @@ const PLATFORM_SHORT = {'KakaoPage':{s:'K',c:'k'},'RidiBooks':{s:'R',c:'r'},'Nav
 const PLATFORM_CANON = {'kakaopage':'KakaoPage','ridibooks':'RidiBooks','naverseries':'NaverSeries'};
 const canonPlat = p => PLATFORM_CANON[String(p == null ? '' : p).toLowerCase().replace(/\s+/g, '')] || p;
 const STATUSES = ['连载','完结','停更','未知'];
-const VERIFY_LABEL = {'已核实':'✓','待核实':'?','已下架':'×'};
+const VERIFY_ICON = {'已核实':'ok','待核实':'wait','已下架':'down'};
 
 let ALL = [];
 let view = 'main';
@@ -251,21 +275,23 @@ let openId = null;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 引用 body 顶部 SVG 图标库里的 <symbol>
+const ic = (name, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
 
 function badgeClass(v){
   if(v==='已核实') return 'b-ok';
   if(v==='待核实') return 'b-wait';
   return 'b-down';
 }
-const PIN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>';
 function card(b){
   const plat = (b.platforms||[]).map(canonPlat).map(p=>{
     const m = PLATFORM_SHORT[p];
     return m ? `<span class="pbadge ${m.c}" aria-label="${esc(p)}">${m.s}</span>` : `<span class="chip">${esc(p)}</span>`;
   }).join('');
   const deriv = (b.derivatives||[]).map(d=>`<span class="chip deriv">${esc(d)}</span>`).join('');
-  const verdict = `<span class="badge ${badgeClass(b.verified)}" data-tip="${esc(b.verified)}" aria-label="${esc(b.verified)}">${esc(VERIFY_LABEL[b.verified]||b.verified)}</span>`;
-  const disputed = b.disputed ? `<span class="chip status" data-tip="有争议" aria-label="有争议" style="background:var(--down-bg);color:var(--down-text)">!</span>` : '';
+  const vIcon = VERIFY_ICON[b.verified];
+  const verdict = `<span class="badge ${badgeClass(b.verified)}" data-tip="${esc(b.verified)}" aria-label="${esc(b.verified)}">${vIcon ? ic(vIcon) : esc(b.verified)}</span>`;
+  const disputed = b.disputed ? `<span class="badge b-down" data-tip="有争议" aria-label="有争议">${ic('disputed')}</span>` : '';
   const urls = (Array.isArray(b.urls) && b.urls.length) ? b.urls : (b.url ? [b.url] : []);
   const linkItems = urls.map(u=>{
     let host=''; try{ host = new URL(u).hostname; }catch(e){}
@@ -300,7 +326,7 @@ function card(b){
         ${zline}
         <span class="rowchips">${plat}${statusChip}</span>
       </span>
-      <span class="rowend">${disputed}${verdict}<button type="button" class="pinbtn" data-pin="1" aria-label="钉住本条" aria-pressed="false" data-tip="钉住本条，保持展开">${PIN_SVG}</button></span>
+      <span class="rowend">${disputed}${verdict}<button type="button" class="pinbtn" data-pin="1" aria-label="钉住本条" aria-pressed="false" data-tip="钉住本条，保持展开">${ic('pin')}</button></span>
     </summary>
     <div class="detail">
       ${derivField}
@@ -339,7 +365,6 @@ function render(){
   if (page > totalPages) page = totalPages;
   if (page < 1) page = 1;
   const start = (page - 1) * pageSize;
-  $('count').textContent = `共 ${total} 条`;
   $('list').innerHTML = list.slice(start, start + pageSize).map(card).join('') || '<div class="empty">没有匹配的记录</div>';
   const cnt = { main: 0, pending: 0, bin: 0 };
   ALL.forEach(b=>{
@@ -347,10 +372,17 @@ function render(){
     else if (b.verified === '待核实') cnt.pending++;
     else if (b.verified === '已下架') cnt.bin++;
   });
+  // 总数与各状态数量统一显示在标题下方；标签页只保留名称，宽度一致
+  const subParts = [`共 ${ALL.length} 条`];
+  if (cnt.main) subParts.push(`已核实 ${cnt.main}`);
+  if (cnt.pending) subParts.push(`待核实 ${cnt.pending}`);
+  if (cnt.bin) subParts.push(`已下架 ${cnt.bin}`);
+  if ($('q').value.trim() || $('f-platform').value || $('f-status').value) subParts.push(`当前 ${total} 条`);
+  $('count').textContent = subParts.join(' · ');
   [['main','已核实'],['pending','待核实'],['bin','回收站']].forEach(([v,label])=>{
     const el = document.querySelector(`#view-seg button[data-view="${v}"]`);
     if (!el) return;
-    el.textContent = cnt[v] ? `${label} ${cnt[v]}` : label;
+    el.textContent = label;
     if (v === 'bin') el.style.display = cnt.bin ? '' : 'none'; // 回收站空的就不显示入口
   });
   renderPager(total, totalPages);
@@ -364,7 +396,7 @@ function renderPager(total, totalPages){
   for(let i = page - 2; i <= page + 2; i++) if(i >= 1 && i <= totalPages) set.add(i);
   const nums = [...set].sort((a,b)=>a-b);
   let html = '<div class="pager">';
-  html += '<label class="psize">每页 <select id="page-size">' + [10,20,30,50].map(n=>`<option value="${n}"${n===pageSize?' selected':''}>${n}</option>`).join('') + '</select> 条</label>';
+  html += '<label class="psize">每页 <span class="selwrap"><select id="page-size">' + [10,20,30,50].map(n=>`<option value="${n}"${n===pageSize?' selected':''}>${n}</option>`).join('') + `</select>${ic('chev','selchev')}</span> 条</label>`;
   html += `<button class="pgbtn" data-page="prev"${page<=1?' disabled':''}>上一页</button>`;
   let prev = 0;
   for(const n of nums){
@@ -373,7 +405,7 @@ function renderPager(total, totalPages){
     prev = n;
   }
   html += `<button class="pgbtn" data-page="next"${page>=totalPages?' disabled':''}>下一页</button>`;
-  html += `<span class="pgjump">第 <input id="page-jump" type="number" min="1" max="${totalPages}" value="${page}" inputmode="numeric"> / ${totalPages} 页 <button class="pgbtn" id="page-go">跳转</button></span>`;
+  html += `<span class="pgjump">第 <input id="page-jump" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="${page}" autocomplete="off" aria-label="跳转页码"> / ${totalPages} 页 <button class="pgbtn" id="page-go">跳转</button></span>`;
   html += '</div>';
   el.innerHTML = html;
 }
@@ -435,28 +467,13 @@ function fillFilters(){
   $('f-status').innerHTML = '<option value="">全部状态</option>' + STATUSES.filter(x=>s.has(x)).map(x=>`<option>${x}</option>`).join('');
 }
 
-function loadScript(src){
-  return new Promise(function(resolve, reject){
-    var s = document.createElement('script');
-    s.src = src;
-    s.onload = function(){ resolve(); };
-    s.onerror = function(){ reject(new Error('load failed')); };
-    document.head.appendChild(s);
-  });
-}
-
 async function init(){
-  // 优先读 books.js（加时间戳防缓存）；本地 file:// 带参数失败则回退不带参数
-  try{
-    await loadScript('books.js?t=' + Date.now());
-  }catch(e){
-    try{ await loadScript('books.js'); }catch(e2){}
-  }
+  // books.js 由 head 里的 <script defer> 与页面并行下载，执行到 DOMContentLoaded 时已就绪
   if (Array.isArray(window.__BOOKS__)) {
     ALL = window.__BOOKS__;
   } else {
     try{
-      const res = await fetch('books.json?t=' + Date.now(), {cache:'no-store'});
+      const res = await fetch('books.json');
       ALL = await res.json();
     }catch(e){
       $('list').innerHTML = '<div class="card meta">加载数据失败：请确认与 books.json 同目录部署。</div>';
@@ -492,6 +509,12 @@ $('pager').addEventListener('change', e=>{
     pageSize = Number(e.target.value) || 10;
     page = 1;
     render();
+  }
+});
+$('pager').addEventListener('input', e=>{
+  if(e.target && e.target.id === 'page-jump'){
+    const v = e.target.value.replace(/\D/g, '');
+    if(v !== e.target.value) e.target.value = v;
   }
 });
 $('pager').addEventListener('keydown', e=>{
@@ -561,12 +584,10 @@ menuPop.addEventListener('click', e=>{
     else alert('请先填入反馈表单链接（网页顶部 SITE.feedbackForm）。');
   }
 });
-var SUN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-var MOON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>';
 function syncThemeBtn(){
   var b = $('theme-btn'); if(!b) return;
   var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-  b.innerHTML = dark ? SUN_SVG : MOON_SVG;
+  b.innerHTML = ic(dark ? 'sun' : 'moon');
   b.setAttribute('aria-label', dark ? '切换到白天' : '切换到夜间');
 }
 $('theme-btn').addEventListener('click', ()=>{
@@ -685,7 +706,8 @@ window.addEventListener('resize', hideTip);
 document.addEventListener('click', hideTip);
 
 syncThemeBtn();
-init();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
 </script>
 </body>
 </html>
