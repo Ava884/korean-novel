@@ -8,39 +8,42 @@
 (function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
 <style>
+  /* 纸感编辑风（A2）：暖纸底 + 暖白卡片 + 旧金强调，全部走变量，换主题只动这里 */
   :root{
     color-scheme: light;
-    --r:10px; --r-sm:6px;
-    --bg:#F2F2F3; --card:#FFFFFF; --line:#ECEAE5; --line-strong:#D8D4CB;
-    --text:#1B1B1F; --muted:#7A7A80;
-    --brand:#8A5A12; --brand-fill:#FFC53D; --on-brand:#1F1B10;
-    --ok-bg:#FFEFC2; --ok-text:#765008;
-    --wait-bg:#ECEBE7; --wait-text:#5F5B52;
-    --down-bg:#F2E4D6; --down-text:#7A4A22;
-    --tag-platform-bg:#F0EDE6; --tag-platform-text:#61583F;
-    --tag-status-bg:#ECEBE7; --tag-status-text:#56534B;
-    --tag-deriv-bg:#FFE9A8; --tag-deriv-text:#6F4E0A;
-    --notice-bg:#FFF6D8; --notice-line:#EFDFA8; --notice-text:#6B4E12;
-    --hover:#F8F7F4; --shadow:0 2px 8px rgba(0,0,0,.07);
-    --shadow-open:0 6px 18px rgba(0,0,0,.10);
-    --dim-card:#FFFFFF; --dim-text:#9C9B97; --dim-muted:#B3B2AE; --dim-line:#E4E2DD; --dim-tag-bg:#F1F0ED; --dim-tag-text:#A9A8A4;
+    --r:6px; --r-sm:3px;
+    --bg:#F5F2EA; --card:#FFFEFB; --line:#E8E2D4; --line-strong:#D4CAB4;
+    --text:#211E19; --muted:#7B7568;
+    --brand:#8A5A12; --brand-fill:#E7B94C; --on-brand:#241B08;
+    --ok-bg:#FBEBC0; --ok-text:#77510A;
+    --wait-bg:#ECE9DF; --wait-text:#665F50;
+    --down-bg:#F1E3D2; --down-text:#7A4A22;
+    --tag-platform-bg:#EFEBDE; --tag-platform-text:#5F5642;
+    --tag-status-bg:#ECE9DF; --tag-status-text:#5B5647;
+    --tag-deriv-bg:#F9E7A9; --tag-deriv-text:#6F4E0A;
+    --notice-bg:#FAF0CB; --notice-line:#E6D494; --notice-text:#6A4D12;
+    --hover:#F7F4EC;
+    --shadow:0 1px 2px rgba(70,52,20,.06), 0 8px 20px -12px rgba(70,52,20,.20);
+    --shadow-open:0 2px 4px rgba(70,52,20,.08), 0 14px 30px -14px rgba(70,52,20,.28);
+    --dim-card:#FFFEFB; --dim-text:#9C978C; --dim-muted:#B2ADA1; --dim-line:#E7E2D6; --dim-tag-bg:#F1EDE2; --dim-tag-text:#A9A498;
   }
   html[data-theme="dark"]{
     color-scheme: dark;
-    --bg:#121213; --card:#1E1E20; --line:#2E2E32; --line-strong:#45454B;
-    --text:#EFEEEA; --muted:#9A9892;
-    --brand:#EFC673; --brand-fill:#E2B24C; --on-brand:#1C1810;
+    --bg:#141312; --card:#1E1D1A; --line:#2F2C27; --line-strong:#4A4439;
+    --text:#F1EDE3; --muted:#9C9587;
+    --brand:#EFC673; --brand-fill:#D7A63E; --on-brand:#1C1810;
     --ok-bg:#3A2F18; --ok-text:#EBCB86;
-    --wait-bg:#2A2A2C; --wait-text:#B4B1A8;
+    --wait-bg:#2A2825; --wait-text:#B5AF9F;
     --down-bg:#3A2B1F; --down-text:#E2BA92;
-    --tag-platform-bg:#2B2A26; --tag-platform-text:#D6C6A2;
-    --tag-status-bg:#2A2A2C; --tag-status-text:#B7B4AB;
+    --tag-platform-bg:#2B2925; --tag-platform-text:#D6C6A2;
+    --tag-status-bg:#2A2825; --tag-status-text:#B7AF9F;
     --tag-deriv-bg:#3A311B; --tag-deriv-text:#E8C97F;
     --notice-bg:#2A2416; --notice-line:#4F4227; --notice-text:#E8D09A;
-    --hover:#26262A; --shadow:0 4px 12px rgba(0,0,0,.35);
-    --shadow-open:0 6px 18px rgba(0,0,0,.45);
+    --hover:#262420;
+    --shadow:0 2px 6px rgba(0,0,0,.42), 0 12px 28px -14px rgba(0,0,0,.6);
+    --shadow-open:0 4px 10px rgba(0,0,0,.5), 0 18px 36px -16px rgba(0,0,0,.7);
     /* 夜间未选中卡片：底色压暗 + 文字/标签整体降到中低对比，明显区别于展开卡片 */
-    --dim-card:#171719; --dim-text:#6E6D69; --dim-muted:#5C5B58; --dim-line:#222226; --dim-tag-bg:#202023; --dim-tag-text:#63625E;
+    --dim-card:#191815; --dim-text:#6E6A62; --dim-muted:#5C5850; --dim-line:#232220; --dim-tag-bg:#21201D; --dim-tag-text:#64605A;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{overflow-y:scroll;-webkit-tap-highlight-color:transparent}
@@ -197,6 +200,95 @@
   /* 用文本输入 + 数字键盘：避免 number 类型为原生微调按钮预留空间，数字才能真正居中 */
   .pgjump input{width:46px;height:28px;font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:0 4px;background:var(--card);color:var(--text);text-align:center;line-height:26px}
   .psize{display:inline-flex;align-items:center;gap:4px}
+  /* ===== 纸感编辑风（A2）：纸纹、标题区、卡片纸页、索引标签、借阅卡公告、索引签页签 ===== */
+  /* 纸纹：内联 SVG 噪点（断网/本地文件可用），夜间透明度再压低 */
+  body{
+    background-color:var(--bg);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  html[data-theme="dark"] body{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .82 0 0 0 0 .64 0 0 0 .02 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* 标题区：眉题 + 衬线标题 + 横贯整栏的双细线 */
+  header{position:relative;padding-bottom:14px}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:0;border-bottom:3px double var(--line-strong)}
+  header h1{
+    font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;
+    font-weight:700;letter-spacing:.07em;margin-top:0;
+  }
+  header h1::before{
+    content:"KOREAN NOVELS · INDEX";
+    display:block;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:11px;font-weight:700;letter-spacing:.26em;color:var(--brand);margin-bottom:4px;
+  }
+  header .sub{font-family:"Noto Serif SC","Songti SC",SimSun,serif;letter-spacing:.03em;margin-top:6px}
+  /* 链接统一用主题色，不再用浏览器默认蓝 */
+  .rowcard .detail a{color:var(--brand);text-decoration-thickness:1px;text-underline-offset:2px}
+  .rowcard .detail a:hover{color:var(--text)}
+  /* 卡片：暖白纸页 + 暖棕发丝描边 + 轻落影，展开时像抽出来的一张纸签 */
+  details.rowcard{
+    background:var(--card);
+    border-color:rgba(120,95,55,.17);
+    border-radius:5px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75), 0 1px 0 rgba(90,70,40,.10), 0 8px 16px -12px rgba(70,52,20,.22);
+  }
+  html[data-theme="dark"] details.rowcard{
+    border-color:rgba(255,240,210,.075);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045), 0 1px 0 rgba(0,0,0,.4), 0 10px 18px -12px rgba(0,0,0,.6);
+  }
+  details.rowcard[open]{border-color:var(--brand-fill);box-shadow:var(--shadow-open)}
+  /* 韩文书名：衬线（跨设备有字体回退） */
+  .srow .ko{
+    font-family:"Noto Serif KR","Nanum Myeongjo","Batang","Noto Serif SC","Songti SC",STSong,serif;
+    font-weight:700;letter-spacing:.01em;
+  }
+  details.rowcard .detail .flabel{font-family:"Noto Serif SC","Songti SC",SimSun,serif;letter-spacing:.04em}
+  /* 标签 / 徽章 / 平台徽标：方角小标签 + 同色细描边（索引贴纸、小印章） */
+  .chip{border:1px solid rgba(110,85,35,.16)}
+  html[data-theme="dark"] .chip{border-color:rgba(255,240,210,.10)}
+  .pbadge{border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.10)}
+  .badge{border-radius:5px;box-shadow:inset 0 0 0 1px rgba(90,70,40,.14)}
+  html[data-theme="dark"] .badge{box-shadow:inset 0 0 0 1px rgba(255,240,210,.12)}
+  .moretag{border-radius:3px;box-shadow:inset 0 0 0 1px rgba(90,70,40,.12)}
+  /* 公告：借阅卡 / 藏书票 —— 虚线边 + 左侧粗线 + 小方章「公告」 */
+  .notice{
+    border:1px dashed var(--notice-line);
+    border-left:4px solid var(--notice-line);
+    border-radius:3px;
+    padding:11px 14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 3px 10px -6px rgba(110,80,10,.35);
+  }
+  html[data-theme="dark"] .notice{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 3px 12px -6px rgba(0,0,0,.55)}
+  .notice b{
+    display:inline-block;background:var(--notice-text);color:var(--notice-bg);
+    font-size:12px;font-weight:600;letter-spacing:.12em;padding:1px 7px 2px;border-radius:2px;
+    margin-right:2px;vertical-align:1px;
+  }
+  /* 页签：文件夹索引签（上圆下方 + 淡纸签渐变），当前项用旧金渐变 */
+  .seg{align-items:flex-end;gap:4px}
+  .seg button{
+    border-radius:6px 6px 2px 2px;
+    background:linear-gradient(180deg,var(--card),var(--hover));
+    padding:6px 15px 5px;
+  }
+  .seg button.on{
+    background:linear-gradient(180deg,#F1C55E,#E4B043);
+    border-color:rgba(120,85,20,.32);color:#241B08;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(70,50,10,.22);
+  }
+  html[data-theme="dark"] .seg button{background:linear-gradient(180deg,#252320,#1C1B18)}
+  html[data-theme="dark"] .seg button.on{
+    background:linear-gradient(180deg,#E4B857,#CD9E39);
+    border-color:rgba(0,0,0,.35);color:#1C1810;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 3px rgba(0,0,0,.5);
+  }
+  /* 主按钮：旧金色 + 内描一圈墨线，像藏书章 */
+  .btn:not(.ghost){
+    box-shadow:inset 0 0 0 1px rgba(120,85,20,.35),inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(70,50,10,.22);
+  }
+  html[data-theme="dark"] .btn:not(.ghost){
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18),0 1px 3px rgba(0,0,0,.5);
+  }
   /* 统一聚焦样式：去掉各浏览器默认的黑色/系统色描边，统一使用主题黄 */
   input,select,button,a,summary{outline:none}
   input:focus,select:focus{border-color:var(--brand-fill);box-shadow:0 0 0 1px var(--brand-fill)}
