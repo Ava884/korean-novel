@@ -259,6 +259,13 @@ async function main() {
         }
         if (curPlats.length) existing.platforms = curPlats;
       }
+      // 衍生 / 状态：以提交表这一行当前填的为准（多选以勾选结果为准，清空则保留旧值不动）
+      {
+        const deriv = listOf(fld[F.submitDeriv]);
+        if (deriv.length) existing.derivatives = deriv;
+        const st = str(fld[F.submitStatus]);
+        if (st) existing.status = st;
+      }
       if (zhAliases.length) {
         const cur = Array.isArray(existing.title_zh_aliases) ? existing.title_zh_aliases : [];
         for (const a of zhAliases) if (!cur.includes(a)) cur.push(a);
