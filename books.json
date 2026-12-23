@@ -371,28 +371,67 @@
     "feedbacks": []
   },
   {
-    "id": "s_reczz28oHBoD6iYg",
-    "title_ko": "测试",
-    "title_zh": "测试",
+    "id": "s_reczz28oxMt3M6uq",
+    "title_ko": "마법학교 마법사로 살아가는 법",
+    "title_zh": "厌学魔法师想毕业",
+    "title_zh_aliases": [],
+    "platforms": [
+      "KakaoPage"
+    ],
+    "status": "连载",
+    "derivatives": [],
+    "url": "https://page.kakao.com/content/57668776/",
+    "urls": [
+      "https://page.kakao.com/content/57668776/"
+    ],
+    "verified": "已核实",
+    "disputed": false,
+    "submitted_at": "2026-12-23T10:30:04.000Z",
+    "updated_at": "2026-12-23T11:18:30.221Z",
+    "feedbacks": []
+  },
+  {
+    "id": "s_reczz28oxb0ihy13",
+    "title_ko": "문과라도 안 죄송한 이세계로 감",
+    "title_zh": "就算文科生也不感到抱歉的世界",
     "title_zh_aliases": [],
     "platforms": [
       "RidiBooks"
     ],
     "status": "完结",
-    "derivatives": [],
-    "url": "https://ridibooks.com/library/books/5366465/",
-    "urls": [
-      "https://ridibooks.com/library/books/5366465/"
+    "derivatives": [
+      "台版实体书",
+      "有声书"
     ],
-    "verified": "待核实",
+    "url": "https://ridibooks.com/books/2378009513?_rdt_sid=BookDetailHomeAuthorProfile&_rdt_idx=2",
+    "urls": [
+      "https://ridibooks.com/books/2378009513?_rdt_sid=BookDetailHomeAuthorProfile&_rdt_idx=2",
+      "https://ridibooks.com/books/2378083834?_rdt_sid=library_detail&_rdt_idx=0"
+    ],
+    "verified": "已核实",
     "disputed": false,
-    "submitted_at": "2026-12-21T17:09:29.000Z",
-    "updated_at": "2026-12-22T07:29:46.680Z",
-    "feedbacks": [
-      {
-        "type": "补充",
-        "text": "无"
-      }
-    ]
+    "submitted_at": "2026-12-23T11:09:42.000Z",
+    "updated_at": "2026-12-23T11:18:30.221Z",
+    "feedbacks": []
+  },
+  {
+    "id": "s_reczz28oxd3tJCCp",
+    "title_ko": "우리 호텔 정상영업합니다",
+    "title_zh": "我们酒店正在营业中",
+    "title_zh_aliases": [],
+    "platforms": [
+      "KakaoPage"
+    ],
+    "status": "连载",
+    "derivatives": [],
+    "url": "https://page.kakao.com/content/68049147/?tab_type=product",
+    "urls": [
+      "https://page.kakao.com/content/68049147/?tab_type=product"
+    ],
+    "verified": "已核实",
+    "disputed": false,
+    "submitted_at": "2026-12-23T11:11:57.000Z",
+    "updated_at": "2026-12-23T11:18:30.221Z",
+    "feedbacks": []
   }
 ]
