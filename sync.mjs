@@ -9,8 +9,9 @@ const cfg = {
   appToken: process.env.FEISHU_APP_TOKEN || '',
   submitTableId: process.env.FEISHU_SUBMIT_TABLE_ID || '',
   feedbackTableId: process.env.FEISHU_FEEDBACK_TABLE_ID || '',
-  // link.ridi.com 是 Ridi 官方分享短链（App 里复制出来的常见形态），点击后会跳到 ridibooks.com
-  whitelist: JSON.parse(process.env.WHITELIST_DOMAINS || '["page.kakao.com","ridibooks.com","series.naver.com","link.ridi.com"]'),
+  // link.ridi.com 是 Ridi 官方分享短链、link-page.kakao.com 是 KakaoPage 官方分享短链
+  // （都是 App 里「复制链接」出来的常见形态），点击后会分别跳到 ridibooks.com / page.kakao.com
+  whitelist: JSON.parse(process.env.WHITELIST_DOMAINS || '["page.kakao.com","ridibooks.com","series.naver.com","link.ridi.com","link-page.kakao.com"]'),
   thresholdDays: Number(process.env.THRESHOLD_DAYS || 8),
 };
 
@@ -374,9 +375,20 @@ async function main() {
 
   const disputedCount = books.filter(b => b.disputed).length;
   writeFileSync(BASE_PATH, JSON.stringify(books, null, 2) + '\n', 'utf8');
-  writeFileSync('books.js', 'window.__BOOKS__ = ' + JSON.stringify(books) + ';\n', 'utf8');
+
+  // 链接只用于核实「这本书是否真实存在」：已核实 / 已下架的书不再对外展示链接。
+  // books.json 仍保留完整链接（管理员核对、争议回退时都要用），只有前端读取的 books.js 里清空。
+  const HIDDEN_LINK_STATES = new Set(['已核实', '已下架']);
+  const hiddenLinks = books.filter(b => HIDDEN_LINK_STATES.has(b.verified)).length;
+  const publicBooks = books.map(b => {
+    if (!HIDDEN_LINK_STATES.has(b.verified)) return b;
+    const { url, urls, ...rest } = b;
+    return { ...rest, url: '', urls: [] };
+  });
+  writeFileSync('books.js', 'window.__BOOKS__ = ' + JSON.stringify(publicBooks) + ';\n', 'utf8');
 
   console.log(`基础 ${allBooks.length} 条，新增提交 ${accepted.length} 条，移除 ${removed.size} 条，拒绝/忽略 ${rejected.length} 条，空行跳过 ${blankRows} 条（审核通过 ${reviewStats.approved} / 不通过 ${reviewStats.rejected}），有争议 ${disputedCount} 条`);
+  console.log(`已核实/已下架 ${hiddenLinks} 本的链接未写入 books.js（books.json 保留完整链接）`);
   if (rejected.length) console.log('拒绝明细:', JSON.stringify(rejected, null, 2));
 }
 
