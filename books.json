@@ -170,7 +170,12 @@
     "updated_at": "2026-12-21",
     "urls": [],
     "disputed": false,
-    "feedbacks": []
+    "feedbacks": [
+      {
+        "type": "补充",
+        "text": "测试"
+      }
+    ]
   },
   {
     "id": "b011",
@@ -432,6 +437,107 @@
     "disputed": false,
     "submitted_at": "2026-12-23T11:11:57.000Z",
     "updated_at": "2026-12-23T11:18:30.221Z",
+    "feedbacks": []
+  },
+  {
+    "id": "s_reczz28oxhW6TvSV",
+    "title_ko": "버그 잡는 수위님",
+    "title_zh": "抓bug的门卫",
+    "title_zh_aliases": [],
+    "platforms": [
+      "RidiBooks"
+    ],
+    "status": "连载",
+    "derivatives": [],
+    "url": "https://link.ridi.com/4x39ru0",
+    "urls": [
+      "https://link.ridi.com/4x39ru0"
+    ],
+    "verified": "已核实",
+    "disputed": false,
+    "submitted_at": "2026-12-23T11:08:38.000Z",
+    "updated_at": "2026-12-23T14:00:06.537Z",
+    "feedbacks": []
+  },
+  {
+    "id": "s_reczz28oxiLZiQJB",
+    "title_ko": "세상은 조상(신)님이 구해주시냐",
+    "title_zh": "世界由祖先(神)大人来拯救",
+    "title_zh_aliases": [],
+    "platforms": [
+      "RidiBooks"
+    ],
+    "status": "连载",
+    "derivatives": [],
+    "url": "https://link.ridi.com/1c89jca",
+    "urls": [
+      "https://link.ridi.com/1c89jca"
+    ],
+    "verified": "已核实",
+    "disputed": false,
+    "submitted_at": "2026-12-23T11:07:58.000Z",
+    "updated_at": "2026-12-23T14:00:06.537Z",
+    "feedbacks": []
+  },
+  {
+    "id": "s_reczz28oxjMQ1Hfi",
+    "title_ko": "민감한 대리님",
+    "title_zh": "敏感代理",
+    "title_zh_aliases": [],
+    "platforms": [
+      "KakaoPage",
+      "RidiBooks"
+    ],
+    "status": "停更",
+    "derivatives": [],
+    "url": "https://link.ridi.com/d81teez",
+    "urls": [
+      "https://link.ridi.com/d81teez"
+    ],
+    "verified": "已核实",
+    "disputed": false,
+    "submitted_at": "2026-12-23T11:07:03.000Z",
+    "updated_at": "2026-12-23T14:00:06.537Z",
+    "feedbacks": []
+  },
+  {
+    "id": "s_reczz28oxkIwEgSQ",
+    "title_ko": "반월당의 기묘한 이야기",
+    "title_zh": "半月堂的奇妙故事",
+    "title_zh_aliases": [],
+    "platforms": [
+      "RidiBooks"
+    ],
+    "status": "完结",
+    "derivatives": [],
+    "url": "https://link.ridi.com/hhn97vp",
+    "urls": [
+      "https://link.ridi.com/hhn97vp"
+    ],
+    "verified": "已核实",
+    "disputed": false,
+    "submitted_at": "2026-12-23T11:06:27.000Z",
+    "updated_at": "2026-12-23T14:00:06.537Z",
+    "feedbacks": []
+  },
+  {
+    "id": "s_reczz28oxkzbUQJs",
+    "title_ko": "진혼기",
+    "title_zh": "镇魂记",
+    "title_zh_aliases": [],
+    "platforms": [
+      "RidiBooks"
+    ],
+    "status": "完结",
+    "derivatives": [],
+    "url": "https://link.ridi.com/53m96ib",
+    "urls": [
+      "https://link.ridi.com/53m96ib"
+    ],
+    "verified": "已核实",
+    "disputed": false,
+    "submitted_at": "2026-12-23T11:04:22.000Z",
+    "updated_at": "2026-12-23T14:00:06.537Z",
     "feedbacks": []
   }
 ]
