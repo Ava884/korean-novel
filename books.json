@@ -14,7 +14,8 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b002",
@@ -33,7 +34,8 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b003",
@@ -48,14 +50,15 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b004",
     "title_ko": "상냥한 아이돌 리더가 되기 위한 조건",
     "title_zh": "成为温柔偶像队长的条件",
     "platforms": [
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "完结",
     "derivatives": [],
@@ -63,7 +66,8 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b005",
@@ -71,7 +75,7 @@
     "title_zh": "名校EX级配角重演",
     "platforms": [
       "KakaoPage",
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "连载",
     "derivatives": [],
@@ -79,7 +83,8 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b006",
@@ -96,7 +101,8 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b007",
@@ -104,7 +110,7 @@
     "title_zh": "邪神大人，饭菜准备好了",
     "platforms": [
       "KakaoPage",
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "完结",
     "derivatives": [],
@@ -112,7 +118,8 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b008",
@@ -120,7 +127,7 @@
     "title_zh": "描绘地下城的画家",
     "platforms": [
       "KakaoPage",
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "完结",
     "derivatives": [
@@ -130,14 +137,15 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b009",
     "title_ko": "미궁이 된 회사에서 죽어 나가는 법",
     "title_zh": "在变成迷宫的公司里死去的方法",
     "platforms": [
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "完结",
     "derivatives": [],
@@ -145,14 +153,15 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b010",
     "title_ko": "가짜 마법사를 위한 로그아웃은 없다",
     "title_zh": "假魔法师无法登出",
     "platforms": [
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "连载",
     "derivatives": [],
@@ -160,14 +169,15 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b011",
     "title_ko": "공포소설 속 조연은 사람으로 살고 싶다",
     "title_zh": "恐怖小说里的配角想作为人活下去",
     "platforms": [
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "完结",
     "derivatives": [],
@@ -175,14 +185,15 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b012",
     "title_ko": "이세계 착각 헌터",
     "title_zh": "异世界错觉猎人",
     "platforms": [
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "完结",
     "derivatives": [
@@ -192,14 +203,15 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b013",
     "title_ko": "은행원도 용꿈을 꾸나요",
     "title_zh": "银行职员会梦见龙吗",
     "platforms": [
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "连载",
     "derivatives": [],
@@ -207,7 +219,8 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b014",
@@ -215,7 +228,7 @@
     "title_zh": "你们被辩护了",
     "platforms": [
       "KakaoPage",
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "完结",
     "derivatives": [
@@ -226,7 +239,8 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b015",
@@ -241,7 +255,8 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b016",
@@ -256,7 +271,8 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b017",
@@ -271,7 +287,8 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b018",
@@ -286,7 +303,8 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b019",
@@ -301,14 +319,15 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b020",
     "title_ko": "죽은 베르톨트를 위한 회귀서",
     "title_zh": "献给死去的贝尔托特的回归书",
     "platforms": [
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "连载",
     "derivatives": [],
@@ -316,14 +335,15 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b021",
     "title_ko": "귀신을 본다구요? 당장 입사합니다",
     "title_zh": "能看见鬼？那就立刻入职",
     "platforms": [
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "连载",
     "derivatives": [],
@@ -331,14 +351,15 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "b022",
     "title_ko": "대동요지토: 구원을 좇는 소년들",
     "title_zh": "",
     "platforms": [
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "连载",
     "derivatives": [],
@@ -346,7 +367,8 @@
     "verified": "已核实",
     "updated_at": "2026-12-21",
     "urls": [],
-    "disputed": false
+    "disputed": false,
+    "feedbacks": []
   },
   {
     "id": "s_reczz28oHBoD6iYg",
@@ -354,7 +376,7 @@
     "title_zh": "测试",
     "title_zh_aliases": [],
     "platforms": [
-      "Ridibooks"
+      "RidiBooks"
     ],
     "status": "完结",
     "derivatives": [],
@@ -365,6 +387,12 @@
     "verified": "待核实",
     "disputed": false,
     "submitted_at": "2026-12-21T17:09:29.000Z",
-    "updated_at": "2026-12-22T07:29:46.680Z"
+    "updated_at": "2026-12-22T07:29:46.680Z",
+    "feedbacks": [
+      {
+        "type": "补充",
+        "text": "无"
+      }
+    ]
   }
 ]
