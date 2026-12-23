@@ -177,14 +177,23 @@
   /* 已采纳反馈：展开详情里与其它字段同款的小号灰字行 */
   .rowcard .detail .fbfields{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 14px;min-width:0;max-width:100%}
   .rowcard .detail .fbrow{max-width:100%}
-  .pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 0;font-size:13px;color:var(--muted)}
+  /* 分页条：左「共 N 条」，右侧控件；宽屏=标准型（每页条数 + 页码 + 跳页），≤640px=简洁型（‹ 6 / 13 ›） */
+  .pager{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 0;font-size:13px;color:var(--muted)}
+  .pgtotal{margin-right:auto;white-space:nowrap}
   .pager select{font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:4px 26px 4px 10px;background:var(--card);color:var(--text)}
   .pager .selchev{right:8px}
-  .pgbtn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:var(--r);padding:5px 12px;cursor:pointer;min-width:32px}
+  .pgnav{display:inline-flex;align-items:center;gap:4px}
+  .pgnums{display:inline-flex;align-items:center;gap:4px}
+  .pgsimple{display:none;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 2px}
+  .pgbtn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:var(--r);padding:5px 12px;cursor:pointer;min-width:32px;line-height:1.4}
+  .pgarrow{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0}
+  .pgarrow .ic{width:16px;height:16px}
+  .pgprev .ic{transform:rotate(90deg)}
+  .pgnext .ic{transform:rotate(-90deg)}
   .pgbtn.on{background:var(--brand-fill);color:var(--on-brand);border-color:var(--brand-fill)}
   .pgbtn[disabled]{background:transparent;border-color:transparent;color:var(--muted);opacity:.55;cursor:default}
   .pgdot{padding:0 2px}
-  .pgjump{display:inline-flex;align-items:center;gap:4px;margin-left:6px}
+  .pgjump{display:inline-flex;align-items:center;gap:4px}
   /* 用文本输入 + 数字键盘：避免 number 类型为原生微调按钮预留空间，数字才能真正居中 */
   .pgjump input{width:46px;height:28px;font:inherit;border:1px solid var(--line);border-radius:var(--r);padding:0 4px;background:var(--card);color:var(--text);text-align:center;line-height:26px}
   .psize{display:inline-flex;align-items:center;gap:4px}
@@ -209,8 +218,13 @@
     .rowend{margin-left:0;align-self:start;gap:4px}
     .pinbtn{width:30px;height:30px}
     .rowcard .detail{padding:0 12px 10px;gap:2px 10px}
-    .pager{gap:4px}
-    .pgjump{margin-left:0}
+    /* 分页简洁型：隐藏每页条数、页码、跳页，只留「共 N 条 ‹ 6 / 13 ›」 */
+    .psize,.pgjump,.pgnums{display:none}
+    .pgsimple{display:inline-flex;align-items:center}
+    .pgnav{gap:12px}
+    /* 箭头视觉 32px，透明热区扩到 44px，方便手指点按 */
+    .pgarrow{position:relative}
+    .pgarrow::after{content:'';position:absolute;inset:-6px}
   }
 </style>
 <!-- 数据脚本用 defer 与页面并行下载；固定地址，配合 Pages 的 10 分钟缓存 -->
@@ -424,23 +438,46 @@ function render(){
   afterRenderRows();
 }
 
+// 页码规则：总页数 ≤7 全部显示；>7 时首页、末页常驻 + 当前页左右各 2 页；
+// 中间只缺 1 页时直接把那页显示出来，不画省略号（省略号至少替掉 2 页）
+function pageNumbers(totalPages, cur){
+  if(totalPages <= 7) return Array.from({length: totalPages}, (_, i) => i + 1);
+  const set = new Set([1, totalPages]);
+  for(let i = cur - 2; i <= cur + 2; i++) if(i >= 1 && i <= totalPages) set.add(i);
+  const base = [...set].sort((a, b) => a - b);
+  const out = [base[0]];
+  for(let i = 1; i < base.length; i++){
+    if(base[i] - base[i-1] === 2) out.push(base[i-1] + 1);
+    out.push(base[i]);
+  }
+  return out;
+}
+
+// 分页始终显示：同一套结构，宽屏=标准型（每页条数 + 页码 + 跳页），窄屏由 CSS 切简洁型（‹ 6 / 13 ›）
 function renderPager(total, totalPages){
   const el = $('pager');
-  if(!total){ el.innerHTML = ''; return; }
-  const set = new Set([1, totalPages]);
-  for(let i = page - 2; i <= page + 2; i++) if(i >= 1 && i <= totalPages) set.add(i);
-  const nums = [...set].sort((a,b)=>a-b);
-  let html = '<div class="pager">';
-  html += '<label class="psize">每页 <span class="selwrap"><select id="page-size">' + [10,20,30,50].map(n=>`<option value="${n}"${n===pageSize?' selected':''}>${n}</option>`).join('') + `</select>${ic('chev','selchev')}</span> 条</label>`;
-  html += `<button class="pgbtn" data-page="prev"${page<=1?' disabled':''}>上一页</button>`;
+  const tp = Math.max(1, totalPages || 1);
+  const nums = pageNumbers(tp, page);
+  let numsHtml = '';
   let prev = 0;
   for(const n of nums){
-    if(n - prev > 1) html += '<span class="pgdot">…</span>';
-    html += `<button class="pgbtn${n===page?' on':''}" data-page="${n}">${n}</button>`;
+    if(n - prev > 1) numsHtml += '<span class="pgdot" aria-hidden="true">…</span>';
+    numsHtml += `<button type="button" class="pgbtn${n===page?' on':''}" data-page="${n}"${n===page?' aria-current="page"':''}>${n}</button>`;
     prev = n;
   }
-  html += `<button class="pgbtn" data-page="next"${page>=totalPages?' disabled':''}>下一页</button>`;
-  html += `<span class="pgjump">第 <input id="page-jump" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="${page}" autocomplete="off" aria-label="跳转页码"> / ${totalPages} 页 <button class="pgbtn" id="page-go">跳转</button></span>`;
+  let html = '<div class="pager">';
+  html += `<span class="pgtotal">共 ${total} 条</span>`;
+  html += '<label class="psize">每页 <span class="selwrap"><select id="page-size">' + [10,20,30,50].map(n=>`<option value="${n}"${n===pageSize?' selected':''}>${n}</option>`).join('') + `</select>${ic('chev','selchev')}</span> 条</label>`;
+  html += '<nav class="pgnav" aria-label="分页">';
+  html += `<button type="button" class="pgbtn pgarrow pgprev" data-page="prev" aria-label="上一页" data-tip="上一页"${page<=1?' disabled':''}>${ic('chev')}</button>`;
+  html += `<span class="pgnums">${numsHtml}</span>`;
+  html += `<span class="pgsimple" aria-hidden="true">${page} / ${tp}</span>`;
+  html += `<button type="button" class="pgbtn pgarrow pgnext" data-page="next" aria-label="下一页" data-tip="下一页"${page>=tp?' disabled':''}>${ic('chev')}</button>`;
+  html += '</nav>';
+  // 跳页框只在总页数 > 10 时出现（页少时点几下就到）；输入 1..总页数 后回车或失焦跳转
+  if(tp > 10){
+    html += `<span class="pgjump">跳至 <input id="page-jump" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="" autocomplete="off" aria-label="跳转页码（1 到 ${tp}）"> 页</span>`;
+  }
   html += '</div>';
   el.innerHTML = html;
 }
@@ -448,10 +485,12 @@ function renderPager(total, totalPages){
 function jumpToPage(){
   const inp = document.getElementById('page-jump');
   if(!inp) return;
+  const raw = String(inp.value || '').replace(/\D/g, '');
+  if(!raw) return;
   const totalPages = Math.max(1, Math.ceil(applyFilters().length / pageSize));
-  let n = parseInt(inp.value, 10);
-  if(!Number.isFinite(n)) n = page;
-  page = Math.min(Math.max(n, 1), totalPages);
+  const n = parseInt(raw, 10);
+  if(!Number.isFinite(n) || n < 1 || n > totalPages) return; // 越界不跳转，保留输入让用户改
+  page = n;
   render();
   window.scrollTo(0, 0);
 }
@@ -530,7 +569,6 @@ $('view-seg').addEventListener('click', e=>{
   render();
 });
 $('pager').addEventListener('click', e=>{
-  if(e.target.closest('#page-go')){ jumpToPage(); return; }
   const b = e.target.closest('[data-page]'); if(!b || b.disabled) return;
   const v = b.dataset.page;
   if(v === 'prev') page--;
@@ -554,6 +592,10 @@ $('pager').addEventListener('input', e=>{
 });
 $('pager').addEventListener('keydown', e=>{
   if(e.target && e.target.id === 'page-jump' && e.key === 'Enter'){ jumpToPage(); }
+});
+// 失焦也尝试跳转（填了有效页码才跳；空值/越界不动作）
+$('pager').addEventListener('focusout', e=>{
+  if(e.target && e.target.id === 'page-jump') jumpToPage();
 });
 function onRowClick(e){
   const mb = e.target.closest('.morebtn');
