@@ -10,13 +10,16 @@ const cfg = {
   submitTableId: process.env.FEISHU_SUBMIT_TABLE_ID || '',
   feedbackTableId: process.env.FEISHU_FEEDBACK_TABLE_ID || '',
   whitelist: JSON.parse(process.env.WHITELIST_DOMAINS || '["page.kakao.com","ridibooks.com","series.naver.com"]'),
-  thresholdDays: Number(process.env.THRESHOLD_DAYS || 14),
+  thresholdDays: Number(process.env.THRESHOLD_DAYS || 8),
 };
+
+// 有效纠错满多少条标「有争议」（反馈需在飞书反馈表里被标为「有效」才计入）
+const CORRECTION_THRESHOLD = 1;
 
 // 平台名归一化（表单里可能写成 RidiBooks / ridibooks 等大小写变体）
 const PLATFORM_MAP = {
   kakaopage: 'KakaoPage', 'page.kakao.com': 'KakaoPage', kakao: 'KakaoPage',
-  ridibooks: 'Ridibooks', 'ridibooks.com': 'Ridibooks', ridi: 'Ridibooks',
+  ridibooks: 'RidiBooks', 'ridibooks.com': 'RidiBooks', ridi: 'RidiBooks',
   naverseries: 'NaverSeries', 'series.naver.com': 'NaverSeries', naver: 'NaverSeries',
 };
 function canonPlatform(v) {
@@ -31,12 +34,14 @@ const F = {
   submitUrl: '平台链接',
   submitPlatform: '连载平台',
   submitZh: '中文译名',
-  submitAlias: '其他译名',
   submitStatus: '状态',
   submitDeriv: '衍生',
   submitTime: '提交时间',
+  submitReview: '审核',
   feedbackTarget: '书名',
   feedbackAction: '操作类型',
+  feedbackStatus: '处理',
+  feedbackNote: '备注',
 };
 
 function str(v) {
@@ -97,9 +102,6 @@ function parseUrls(raw) {
     if (hostOf(u) && allowed(u)) out.push(u);
   }
   return [...new Set(out)];
-}
-function splitAliases(raw) {
-  return [...new Set(String(raw || '').split(/[\n\r、／|;；/]+/).map(s => s.trim()).filter(Boolean))];
 }
 // 「中文译名」一格可写多个：优先用书名号《》包起来；没写书名号则按 / 、／ 或换行拆
 function splitZhNames(raw) {
@@ -184,8 +186,12 @@ async function main() {
   const feeds = cfg.feedbackTableId ? await listRecords(token, cfg.feedbackTableId) : [];
 
   const now = Date.now();
+  const nowIso = new Date(now).toISOString();
   const rejected = [];
   const accepted = [];
+  const removed = new Set();
+  const reviewStats = { approved: 0, rejected: 0 };
+  let blankRows = 0;
 
   // 1) 处理提交表
   for (const s of subs) {
@@ -193,10 +199,16 @@ async function main() {
     const title = str(fld[F.submitTitle]);
     const rawUrl = fieldText(fld[F.submitUrl]);
     const urls = parseUrls(rawUrl);
-    const aliasRaw = splitAliases(str(fld[F.submitAlias]));
     const zhParts = splitZhNames(str(fld[F.submitZh]));
     const titleZh = zhParts[0] || '';
-    const zhAliases = [...new Set([...zhParts.slice(1), ...aliasRaw])];
+    const zhAliases = [...new Set(zhParts.slice(1))];
+    const review = str(fld[F.submitReview]); // 「审核」列：'通过' / '不通过' / 空
+
+    // 完全空白的行（表格里点 + 新建、或表单误提交）：直接跳过，不算拒绝、不写进日志
+    if (!title && !rawUrl && !str(fld[F.submitZh]) && !review) {
+      blankRows++;
+      continue;
+    }
 
     if (!title || !rawUrl || urls.length === 0) {
       rejected.push({ reason: '书名缺失或链接不在白名单', title, rawUrl });
@@ -205,22 +217,42 @@ async function main() {
 
     const tNorm = normalize(title);
     const existing = titleIndex.get(tNorm);
-    const t = ts(fld[F.submitTime]) || ts(s.created_time) || now;
+    // 优先用飞书记录自带的创建时间（不受「最后更新时间」列被改动的影响），再退回表里的「提交时间」列
+    const t = ts(s.created_time) || ts(fld[F.submitTime]) || now;
     const days = (now - t) / 86400000;
 
-    // 同名书：视为“补充链接/别名”，合并进已有条目，不新建；
-    // 之前同步进来的「待核实」书，满 14 天后在这里升级为「已核实」
+    // 审核=不通过：还没上站的直接不收录（已发布的待核实条目从数据里移除）；曾核实过的转已下架
+    if (review === '不通过') {
+      reviewStats.rejected++;
+      if (existing) {
+        if (existing.verified === '待核实') {
+          removed.add(existing);
+        } else if (existing.verified === '已核实') {
+          existing.verified = '已下架';
+          existing.updated_at = nowIso;
+        }
+      } else {
+        rejected.push({ reason: '审核不通过，未收录', title, rawUrl });
+      }
+      continue;
+    }
+
+    // 同名书：视为“补充链接/别名”，合并进已有条目，不新建
     if (existing) {
+      // 审核=通过：立刻转已核实，不用等天数
+      if (review === '通过') {
+        reviewStats.approved++;
+        if (existing.verified !== '已核实') {
+          existing.verified = '已核实';
+          existing.updated_at = nowIso;
+        }
+      }
       for (const u of urls) if (!existing.urls.includes(u)) existing.urls.push(u);
       if (!existing.url && existing.urls.length) existing.url = existing.urls[0];
       if (zhAliases.length) {
         const cur = Array.isArray(existing.title_zh_aliases) ? existing.title_zh_aliases : [];
         for (const a of zhAliases) if (!cur.includes(a)) cur.push(a);
         existing.title_zh_aliases = cur;
-      }
-      if (existing.verified === '待核实' && days >= cfg.thresholdDays) {
-        existing.verified = '已核实';
-        existing.updated_at = new Date().toISOString();
       }
       continue;
     }
@@ -240,18 +272,21 @@ async function main() {
       derivatives: listOf(fld[F.submitDeriv]),
       url: urls[0],
       urls,
-      verified: days >= cfg.thresholdDays ? '已核实' : '待核实', // 时间制：满 14 天无报错 → 已核实
+      verified: (review === '通过' || days >= cfg.thresholdDays) ? '已核实' : '待核实',
       disputed: false,
       submitted_at: new Date(t).toISOString(),
-      updated_at: new Date().toISOString(),
+      updated_at: nowIso,
     };
+    if (review === '通过') reviewStats.approved++;
     accepted.push(entry);
     titleIndex.set(tNorm, entry);
     for (const u of urls) knownUrls.add(key(u));
   }
 
-  // 2) 处理反馈表：目标可以填 韩文书名 或 平台链接
-  const books = [...allBooks, ...accepted];
+  const books = [...allBooks, ...accepted].filter(b => !removed.has(b));
+
+  // 2) 处理反馈表：目标可以填 韩文书名 或 平台链接；
+  //    只有「处理 = 有效」的反馈才计入/展示，「忽略」或留空一律不计
   const byTitle = new Map();
   const byUrl = new Map();
   for (const b of books) {
@@ -263,6 +298,10 @@ async function main() {
     const fld = f.fields || {};
     const target = str(fld[F.feedbackTarget]);
     if (!target) continue;
+    if (str(fld[F.feedbackStatus]) !== '有效') continue;
+    const actions = listOf(fld[F.feedbackAction]);
+    const type = actions.indexOf('纠错') > -1 ? '纠错' : (actions.indexOf('补充') > -1 ? '补充' : '');
+    if (!type) continue;
     let book = null;
     if (/^https?:\/\//i.test(target) || /\./.test(target) && hostOf(target)) {
       book = byUrl.get(key(target));
@@ -270,23 +309,58 @@ async function main() {
     if (!book) book = byTitle.get(normalize(target));
     if (!book) continue;
     if (!fbByBook.has(book)) fbByBook.set(book, []);
-    fbByBook.get(book).push({
-      actions: listOf(fld[F.feedbackAction]),
-    });
+    fbByBook.get(book).push({ type, text: str(fld[F.feedbackNote]).replace(/\s+/g, ' ') });
   }
 
-  // 3) 把反馈应用到各书
+  // 3) 把有效反馈应用到各书
   for (const b of books) {
     const fb = fbByBook.get(b) || [];
-    const reports = fb.filter(x => x.actions.indexOf('纠错') > -1).length;
-    // 纠错满 2 条只标记“有争议”，不自动下架、不删除（防止恶意举报）；核实由你在飞书里处理
-    b.disputed = (reports >= 2) && b.verified !== '已下架';
+    const corrections = fb.filter(x => x.type === '纠错').length;
+    const notes = [];
+    const seen = new Set();
+    for (const x of fb) {
+      if (!x.text) continue;
+      const k = x.type + '\u0000' + x.text;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      notes.push({ type: x.type, text: x.text });
+    }
+    b.feedbacks = notes;
+
+    const disputed = corrections >= CORRECTION_THRESHOLD && b.verified !== '已下架';
+    b.disputed = disputed;
+
+    if (disputed && b.verified === '已核实') {
+      // 已核实被有效纠错：退回待核实，等处理反馈（标忽略）或人工复核
+      b.verified = '待核实';
+      b.reverted_by_dispute = true;
+      b.updated_at = nowIso;
+    } else if (!disputed && b.reverted_by_dispute) {
+      // 争议撤销（反馈被标忽略或删掉）后恢复到争议前的已核实，不再重新等天数
+      delete b.reverted_by_dispute;
+      if (b.verified === '待核实') {
+        b.verified = '已核实';
+        b.updated_at = nowIso;
+      }
+    }
   }
 
+  // 4) 待核实满 N 天自动转已核实：全量扫描 books.json，不依赖飞书提交表的记录是否还在；
+  //    有争议的书不自动转正，停在待核实等人工处理反馈（或提交表点「通过」）
+  for (const b of books) {
+    if (b.verified !== '待核实' || b.disputed) continue;
+    const submittedAt = Date.parse(b.submitted_at || '');
+    if (Number.isFinite(submittedAt) && now - submittedAt >= cfg.thresholdDays * 86400000) {
+      b.verified = '已核实';
+      b.updated_at = nowIso;
+    }
+  }
+
+  const disputedCount = books.filter(b => b.disputed).length;
   writeFileSync(BASE_PATH, JSON.stringify(books, null, 2) + '\n', 'utf8');
   writeFileSync('books.js', 'window.__BOOKS__ = ' + JSON.stringify(books) + ';\n', 'utf8');
 
-  console.log(`基础 ${allBooks.length} 条，新增提交 ${accepted.length} 条，拒绝 ${rejected.length} 条`);
+  console.log(`基础 ${allBooks.length} 条，新增提交 ${accepted.length} 条，移除 ${removed.size} 条，拒绝/忽略 ${rejected.length} 条，空行跳过 ${blankRows} 条（审核通过 ${reviewStats.approved} / 不通过 ${reviewStats.rejected}），有争议 ${disputedCount} 条`);
   if (rejected.length) console.log('拒绝明细:', JSON.stringify(rejected, null, 2));
 }
 
