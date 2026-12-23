@@ -249,6 +249,14 @@ async function main() {
       }
       for (const u of urls) if (!existing.urls.includes(u)) existing.urls.push(u);
       if (!existing.url && existing.urls.length) existing.url = existing.urls[0];
+      // 同名补充了新平台链接时，把新平台也并进已有条目（否则卡片上缺对应平台徽标）
+      {
+        const curPlats = Array.isArray(existing.platforms) ? existing.platforms.slice() : [];
+        for (const p of listOf(fld[F.submitPlatform]).map(canonPlatform).filter(Boolean)) {
+          if (!curPlats.includes(p)) curPlats.push(p);
+        }
+        if (curPlats.length) existing.platforms = curPlats;
+      }
       if (zhAliases.length) {
         const cur = Array.isArray(existing.title_zh_aliases) ? existing.title_zh_aliases : [];
         for (const a of zhAliases) if (!cur.includes(a)) cur.push(a);
