@@ -54,7 +54,8 @@
        background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;
        /* 全页默认不可选：避免手机点空白/文字附近被系统吸附成选词、弹出复制菜单；仅书名、译名和输入框可选中 */
        -webkit-user-select:none;user-select:none}
-  input,textarea,details.rowcard .ko,details.rowcard .zh2{-webkit-user-select:text;user-select:text}
+  input,textarea,details.rowcard .ko,details.rowcard .zh2,details.rowcard .detail .fcontent{-webkit-user-select:text;user-select:text}
+  details.rowcard .detail .chip,details.rowcard .detail .morebtn{-webkit-user-select:none;user-select:none}
   /* 切换白天/夜间时短暂启用颜色过渡（只在这 0.3 秒内生效，不影响平时的悬停与展开动画） */
   html.theme-anim body,html.theme-anim body *{transition:background-color .28s ease,color .28s ease,border-color .28s ease,box-shadow .28s ease}
   @media (prefers-reduced-motion: reduce){html.theme-anim body,html.theme-anim body *{transition:none}}
@@ -116,6 +117,7 @@
   details.rowcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:-10px 0 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
   details.rowcard:first-child{margin-top:0}
   details.rowcard[open]{z-index:2;border-color:var(--brand-fill);box-shadow:var(--shadow-open);animation:popIn .18s ease-out}
+  details.rowcard[open] + details.rowcard[open]{margin-top:6px}
   details.rowcard:hover{border-color:var(--line-strong)}
   details.rowcard[open]:hover{border-color:var(--brand-fill)}
   /* 有卡片展开时，其余卡片改为灰显：只改颜色，不用透明度 */
@@ -408,20 +410,29 @@ function badgeClass(v){
   if(v==='待核实') return 'b-wait';
   return 'b-down';
 }
+function safeHttpUrl(u){
+  try{
+    const parsed = new URL(String(u || '').trim());
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed;
+  }catch(e){}
+  return null;
+}
 function card(b){
   const plat = (b.platforms||[]).map(canonPlat).map(p=>{
     const m = PLATFORM_SHORT[p];
-    return m ? `<span class="pbadge ${m.c}" aria-label="${esc(p)}">${m.s}</span>` : `<span class="chip">${esc(p)}</span>`;
+    return m ? `<span class="pbadge ${m.c}" data-tip="${esc(p)}" aria-label="${esc(p)}">${m.s}</span>` : `<span class="chip">${esc(p)}</span>`;
   }).join('');
   const deriv = (b.derivatives||[]).map(d=>`<span class="chip deriv">${esc(d)}</span>`).join('');
   const vIcon = VERIFY_ICON[b.verified];
   const verdict = `<span class="badge ${badgeClass(b.verified)}" data-tip="${esc(b.verified)}" aria-label="${esc(b.verified)}">${vIcon ? ic(vIcon) : esc(b.verified)}</span>`;
   const disputed = b.disputed ? `<span class="badge b-down" data-tip="有争议" aria-label="有争议">${ic('disputed')}</span>` : '';
-  const urls = (Array.isArray(b.urls) && b.urls.length) ? b.urls : (b.url ? [b.url] : []);
-  const linkItems = urls.map(u=>{
-    let host=''; try{ host = new URL(u).hostname; }catch(e){}
-    return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host||'官网链接')} ↗</a>`;
-  });
+  const hideLinks = b.verified === '已核实' || b.verified === '已下架';
+  const rawUrls = hideLinks ? [] : ((Array.isArray(b.urls) && b.urls.length) ? b.urls : (b.url ? [b.url] : []));
+  const linkItems = rawUrls.map(u=>{
+    const parsed = safeHttpUrl(u);
+    if (!parsed) return '';
+    return `<a href="${esc(parsed.href)}" target="_blank" rel="noopener noreferrer">${esc(parsed.hostname||'官网链接')} ↗</a>`;
+  }).filter(Boolean);
   let direct = '';
   if (linkItems.length) {
     const restLinks = linkItems.slice(2);
@@ -479,11 +490,11 @@ function card(b){
 }
 
 function matchQuery(b){
-  const q = $('q').value.trim().toLowerCase();
+  const q = $('q').value.trim().toLowerCase().replace(/\s+/g, ' ');
   const fp = $('f-platform').value;
   const fs = $('f-status').value;
   if(q){
-    const hay = (b.title_ko+' '+(b.title_zh||'')+' '+((b.title_zh_aliases||[]).join(' '))).toLowerCase();
+    const hay = ((b.title_ko||'')+' '+(b.title_zh||'')+' '+((b.title_zh_aliases||[]).join(' '))).toLowerCase().replace(/\s+/g, ' ');
     if(!hay.includes(q)) return false;
   }
   if(fp && !(b.platforms||[]).map(canonPlat).includes(fp)) return false;
@@ -500,6 +511,7 @@ function applyFilters(){
 }
 
 function render(){
+  hideTip();
   const list = applyFilters();
   const total = list.length;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -582,6 +594,8 @@ function jumpToPage(){
   const totalPages = Math.max(1, Math.ceil(applyFilters().length / pageSize));
   const n = parseInt(raw, 10);
   if(!Number.isFinite(n) || n < 1 || n > totalPages) return; // 越界不跳转，保留输入让用户改
+  inp.value = '';
+  if (n === page) return;
   page = n;
   render();
   window.scrollTo(0, 0);
@@ -628,9 +642,11 @@ function handleUserToggle(d){
 
 function fillFilters(){
   const p = new Set(), s = new Set();
-  ALL.forEach(b=>{ (b.platforms||[]).forEach(x=>p.add(canonPlat(x))); if(b.status) s.add(b.status); });
-  $('f-platform').innerHTML = '<option value="">全部平台</option>' + PLATFORMS.filter(x=>p.has(x)).map(x=>`<option>${x}</option>`).join('');
-  $('f-status').innerHTML = '<option value="">全部状态</option>' + STATUSES.filter(x=>s.has(x)).map(x=>`<option>${x}</option>`).join('');
+  ALL.forEach(b=>{ (b.platforms||[]).forEach(x=>{ const c = canonPlat(x); if(c) p.add(c); }); if(b.status) s.add(b.status); });
+  const platOpts = [...PLATFORMS.filter(x=>p.has(x)), ...[...p].filter(x=>!PLATFORMS.includes(x))];
+  const statusOpts = [...STATUSES.filter(x=>s.has(x)), ...[...s].filter(x=>!STATUSES.includes(x))];
+  $('f-platform').innerHTML = '<option value="">全部平台</option>' + platOpts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  $('f-status').innerHTML = '<option value="">全部状态</option>' + statusOpts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
 }
 
 async function init(){
@@ -640,7 +656,10 @@ async function init(){
   } else {
     try{
       const res = await fetch('books.json');
-      ALL = await res.json();
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('Invalid books.json');
+      ALL = data;
     }catch(e){
       $('list').innerHTML = '<div class="card meta">加载数据失败：请确认与 books.json 同目录部署。</div>';
       return;
@@ -685,16 +704,24 @@ $('pager').addEventListener('input', e=>{
 $('pager').addEventListener('keydown', e=>{
   if(e.target && e.target.id === 'page-jump' && e.key === 'Enter'){ jumpToPage(); }
 });
-// 失焦也尝试跳转（填了有效页码才跳；空值/越界不动作）
+// 失焦也尝试跳转（填了有效页码才跳；若焦点切到分页条内其它控件则不劫持点击）
 $('pager').addEventListener('focusout', e=>{
-  if(e.target && e.target.id === 'page-jump') jumpToPage();
+  if(e.target && e.target.id === 'page-jump'){
+    if (e.relatedTarget && $('pager').contains(e.relatedTarget)) return;
+    jumpToPage();
+  }
 });
 function onRowClick(e){
   const mb = e.target.closest('.morebtn');
   if (mb) {
     e.preventDefault();
-    const rest = mb.parentElement && mb.parentElement.querySelector('.moreitems');
-    if (rest) { rest.hidden = false; mb.remove(); }
+    const parent = mb.parentElement;
+    const rest = parent && parent.querySelector('.moreitems');
+    if (rest) {
+      rest.replaceWith(...rest.childNodes);
+      mb.remove();
+      if (parent && parent.normalize) parent.normalize();
+    }
     return;
   }
   const pb = e.target.closest('.pinbtn');
@@ -716,11 +743,12 @@ function onRowClick(e){
   if (sum) {
     const d = sum.closest('details.rowcard');
     const id = d.getAttribute('data-id');
-    // 正在文字区（书名/译名/标签行）拉选后松手的那次点击才不切换；
-    // 点左侧箭头等其它位置不受旧选区影响，否则双击书名选中后选区会一直残留、导致点箭头无法展开/收起
+    // 只有在本张卡片的书名/译名内存在选区、且点击落在书名/译名区时才拦截切换；
+    // 其它卡片上的残留选区或点击空白/标签/箭头时先清空选区再正常展开/收起
     const selObj = window.getSelection ? window.getSelection() : null;
     const hasSel = !!(selObj && String(selObj).trim());
-    if (hasSel && e.target.closest('.srow')) { e.preventDefault(); return; }
+    const selInThisCard = !!(hasSel && ((selObj.anchorNode && d.contains(selObj.anchorNode)) || (selObj.focusNode && d.contains(selObj.focusNode))));
+    if (selInThisCard && e.target.closest('.ko, .zh2')) { e.preventDefault(); return; }
     if (hasSel && selObj.removeAllRanges) selObj.removeAllRanges();
     // 已钉住：点卡片其他位置不收起、不取消钉住；只有再点图钉按钮才解除
     if (pinnedIds[id] && d.open) { e.preventDefault(); return; }
@@ -735,7 +763,7 @@ document.addEventListener('pointerdown', e=>{
   cardDownInTitle = !!(e.target && e.target.closest && e.target.closest('.ko, .zh2'));
 }, true);
 document.addEventListener('click', e=>{
-  if (e.target && e.target.closest && e.target.closest('details.rowcard')) return;
+  if (e.target && e.target.closest && e.target.closest('details.rowcard')) { cardDownInTitle = false; return; }
   // 从书名拖选文字、松手在卡片外：属于划选操作，不收起
   if (cardDownInTitle) { cardDownInTitle = false; return; }
   let changed = false;
@@ -766,10 +794,10 @@ menuPop.addEventListener('click', e=>{
   const action = item.getAttribute('data-menu');
   closeMenu();
   if (action === 'submit') {
-    if (SITE.submitForm) open(SITE.submitForm, '_blank');
+    if (SITE.submitForm) window.open(SITE.submitForm, '_blank', 'noopener,noreferrer');
     else alert('请先填入提交表单链接（网页顶部 SITE.submitForm）。');
   } else if (action === 'feedback') {
-    if (SITE.feedbackForm) open(SITE.feedbackForm, '_blank');
+    if (SITE.feedbackForm) window.open(SITE.feedbackForm, '_blank', 'noopener,noreferrer');
     else alert('请先填入反馈表单链接（网页顶部 SITE.feedbackForm）。');
   }
 });
@@ -793,7 +821,7 @@ $('theme-btn').addEventListener('click', ()=>{
 
 // —— 全局唯一气泡：仅桌面端悬停/键盘聚焦时出现，只放在内容区右侧的页面留白中；留白不够就不显示，绝不遮挡任何内容 ——
 const tipPop = $('tip-pop');
-const HOVER_FINE = !!(window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches);
+const hasFineHover = () => !!(window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches);
 let tipEl = null, tipPending = null, tipTimer = null;
 function tipLabel(el){
   if (!el) return '';
@@ -806,10 +834,13 @@ function tipLabel(el){
 function hideTip(){
   clearTimeout(tipTimer); tipTimer = null;
   tipEl = null; tipPending = null;
-  if (tipPop) tipPop.classList.remove('show');
+  if (tipPop) {
+    tipPop.classList.remove('show');
+    tipPop.setAttribute('aria-hidden', 'true');
+  }
 }
 function placeTip(el){
-  if (!HOVER_FINE || !tipPop) return;
+  if (!hasFineHover() || !tipPop || !el || !el.isConnected) { hideTip(); return; }
   const text = tipLabel(el);
   if (!text) { hideTip(); return; }
   tipEl = el;
@@ -817,6 +848,7 @@ function placeTip(el){
   tipPop.style.left = '-9999px';
   tipPop.style.top = '0px';
   tipPop.classList.add('show');
+  tipPop.setAttribute('aria-hidden', 'false');
   tipPop.classList.remove('arr-r');
   const r = el.getBoundingClientRect();
   const w = tipPop.offsetWidth, h = tipPop.offsetHeight;
@@ -867,7 +899,7 @@ function placeTip(el){
   tipPop.classList.toggle('arr-r', arrowRight);
 }
 function scheduleTip(el){
-  if (!HOVER_FINE || !el) return;
+  if (!hasFineHover() || !el) return;
   if (el === tipEl || el === tipPending) return;
   hideTip();
   tipPending = el;
@@ -886,7 +918,7 @@ document.addEventListener('pointerout', function(e){
 });
 document.addEventListener('focusin', function(e){
   const el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
-  if (!el || !HOVER_FINE) return;
+  if (!el || !hasFineHover()) return;
   let visible = false;
   try { visible = el.matches(':focus-visible'); } catch(err) {}
   if (visible) { hideTip(); placeTip(el); }
