@@ -67,7 +67,7 @@ const F = {
   feedbackTarget: '书名',
   feedbackAction: '操作类型',
   feedbackStatus: '处理',
-  feedbackNote: '备注',
+  feedbackNote: '问题描述',
 };
 
 export function str(v) {
@@ -517,7 +517,8 @@ export function syncBooks({
     const notes = [];
     const seen = new Set();
     for (const x of fb) {
-      if (!x.text) continue;
+      // 备注为空的纠错也保留一条（text 为空字符串），否则「有争议」徽标没有任何说明来源；
+      // 前端会把空 text 显示为「未填写说明」。空备注的多条纠错合并成一条。
       const k = x.type + '\u0000' + x.text;
       if (seen.has(k)) continue;
       seen.add(k);
