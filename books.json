@@ -83,17 +83,24 @@
       "RidiBooks"
     ],
     "status": "连载",
-    "derivatives": [],
-    "url": null,
+    "derivatives": [
+      "韩版电子书"
+    ],
+    "url": "https://ridibooks.com/library/books/7731287/",
     "verified": "已核实",
-    "updated_at": "2026-12-24T07:03:09.397Z",
-    "urls": [],
+    "updated_at": "2026-12-24T10:54:17.943Z",
+    "urls": [
+      "https://ridibooks.com/library/books/7731287/"
+    ],
     "disputed": false,
     "feedbacks": [
       {
         "type": "补充",
         "text": "韩版电子书"
       }
+    ],
+    "title_zh_aliases": [
+      "名校EX级配角回放"
     ]
   },
   {
