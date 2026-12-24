@@ -114,6 +114,8 @@
   .notice{background:var(--notice-bg);border:1px solid var(--notice-line);color:var(--notice-text);border-radius:var(--r);
           padding:10px 14px;font-size:13px;margin:14px 0 0;line-height:1.6}
   .notice .ic{width:13px;height:13px;vertical-align:-2px;margin:0 1px}
+  /* 列表标记图例：各项之间用 CSS 间距，不再用全角空格占位 */
+  .notice .nitem{display:inline-block;margin-right:8px;white-space:nowrap}
   #list{display:flex;flex-direction:column;background:transparent}
   .empty{background:var(--card);border-radius:var(--r);color:var(--muted);font-size:13px;padding:20px 16px}
   details.rowcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:-10px 0 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -161,8 +163,8 @@
   .srow .zh2{color:var(--muted);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* 又名：收起时只显示 +N 徽标；展开后徽标隐藏，全部译名紧跟在主译名后面（放不下自动换行） */
   .zaliases{display:none;min-width:0;color:var(--muted);font-size:13px;word-break:break-word;overflow-wrap:anywhere}
-  .zaliases .zasep{margin:0 4px;color:var(--dim-muted)}
-  details.rowcard[open] .zhline{flex-wrap:wrap}
+  .zaliases .zasep{color:var(--dim-muted)}
+  details.rowcard[open] .zhline{flex-wrap:wrap;gap:0}
   details.rowcard[open] .zaliases{display:inline}
   details.rowcard[open] .moretag{display:none}
   .srow .rowchips{flex:none}
@@ -267,7 +269,7 @@
   .notice b{
     display:inline-block;background:var(--notice-text);color:var(--notice-bg);
     font-size:12px;font-weight:600;letter-spacing:.12em;padding:1px 7px 2px;border-radius:2px;
-    margin-right:2px;vertical-align:1px;
+    margin-right:8px;vertical-align:1px;
   }
   /* 页签：文件夹索引签（上圆下方 + 淡纸签渐变），当前项用旧金渐变 */
   .seg{align-items:flex-end;gap:4px}
@@ -359,7 +361,7 @@
     </div>
   </header>
 
-  <section class="notice"><b>公告</b>　本站资料为网友共同整理，仅供参考。发现错误可点右上角菜单中的「纠错反馈」；补充译名、衍生、状态等信息请用「提交新书 / 补充」填同名书。列表标记：<svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg> 已核实(经管理员确认或长时间无人报错)　<svg class="ic" aria-hidden="true"><use href="#i-wait"/></svg> 待核实　<svg class="ic" aria-hidden="true"><use href="#i-disputed"/></svg> 有争议　<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> 已下架</section>
+  <section class="notice"><b>公告</b>本站资料为网友共同整理，仅供参考。发现错误可点右上角菜单中的「纠错反馈」；补充译名、衍生、状态等信息请用「提交新书 / 补充」填同名书。列表标记：<span class="nitem"><svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg> 已核实（经管理员确认或长时间无人报错）</span><span class="nitem"><svg class="ic" aria-hidden="true"><use href="#i-wait"/></svg> 待核实</span><span class="nitem"><svg class="ic" aria-hidden="true"><use href="#i-disputed"/></svg> 有争议</span><span class="nitem"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> 已下架</span></section>
 
   <div class="bar">
     <input id="q" type="search" placeholder="搜索韩文书名或中文译名…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
@@ -474,7 +476,7 @@ function card(b){
       (restFb.length ? `<span class="moreitems" hidden>${restFb.join('')}</span><button type="button" class="morebtn" data-more="1" aria-label="显示全部反馈">+${restFb.length}</button>` : '') +
       `</span>`;
   }
-  const aliasSep = '<span class="zasep">／</span>';
+  const aliasSep = '<span class="zasep">/</span>';
   const aliasesInline = aliasList.length
     ? `<span class="zaliases">${b.title_zh ? aliasSep : ''}${aliasList.map((a,i)=> (i ? aliasSep : '') + esc(a)).join('')}</span>`
     : '';
