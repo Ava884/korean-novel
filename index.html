@@ -350,14 +350,14 @@
       <div class="menu-wrap">
         <button id="menu-btn" class="btn icon-btn" type="button" aria-label="菜单" aria-haspopup="true" aria-expanded="false" aria-controls="menu-pop"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
         <div id="menu-pop" class="menu-pop" role="menu" hidden>
-          <button type="button" class="menu-item" role="menuitem" data-menu="submit">提交新书</button>
-          <button type="button" class="menu-item" role="menuitem" data-menu="feedback">补充 / 纠错</button>
+          <button type="button" class="menu-item" role="menuitem" data-menu="submit">提交新书 / 补充</button>
+          <button type="button" class="menu-item" role="menuitem" data-menu="feedback">纠错反馈</button>
         </div>
       </div>
     </div>
   </header>
 
-  <section class="notice"><b>公告</b>　本站资料为网友共同整理，仅供参考。发现错误可点右上角菜单中的「补充 / 纠错」反馈。列表标记：<svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg> 已核实(经管理员确认或长时间无人报错)　<svg class="ic" aria-hidden="true"><use href="#i-wait"/></svg> 待核实　<svg class="ic" aria-hidden="true"><use href="#i-disputed"/></svg> 有争议　<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> 已下架</section>
+  <section class="notice"><b>公告</b>　本站资料为网友共同整理，仅供参考。发现错误可点右上角菜单中的「纠错反馈」；补充译名、衍生、状态等信息请用「提交新书 / 补充」填同名书。列表标记：<svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg> 已核实(经管理员确认或长时间无人报错)　<svg class="ic" aria-hidden="true"><use href="#i-wait"/></svg> 待核实　<svg class="ic" aria-hidden="true"><use href="#i-disputed"/></svg> 有争议　<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> 已下架</section>
 
   <div class="bar">
     <input id="q" type="search" placeholder="搜索韩文书名或中文译名…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
@@ -383,7 +383,7 @@
 // —— 站点配置（把飞书表单链接填在这里即可）——
 const SITE = {
   submitForm: 'https://my.feishu.cn/share/base/form/shrcnTFXPL925TvWW1fYkvNNXmf',      // 提交新书表单链接
-  feedbackForm: 'https://my.feishu.cn/share/base/form/shrcnKC18U4TxzjwCW6g77t84Ug'     // 补充 / 纠错 表单链接
+  feedbackForm: 'https://my.feishu.cn/share/base/form/shrcnKC18U4TxzjwCW6g77t84Ug'     // 纠错反馈 表单链接
 };
 
 const PLATFORMS = ['KakaoPage','RidiBooks','NaverSeries'];
@@ -453,7 +453,7 @@ function card(b){
   const derivField = deriv ? `<div class="field"><span class="flabel">衍生</span><span class="fcontent rowchips">${deriv}</span></div>` : '';
   // 已采纳（飞书反馈表「处理 = 有效」）的反馈：展开后才显示，小号灰字，与其它详情字段同款
   const fbItems = (Array.isArray(b.feedbacks) ? b.feedbacks : [])
-    .filter(x => x && (x.type === '纠错' || x.type === '补充') && x.text)
+    .filter(x => x && x.type === '纠错' && x.text)
     .map(x => {
       const full = String(x.text).replace(/\s+/g, ' ').trim();
       const shown = full.length > 60 ? full.slice(0, 60) + '…' : full;
