@@ -410,14 +410,17 @@
     "id": "s_reczz28oxb0ihy13",
     "title_ko": "문과라도 안 죄송한 이세계로 감",
     "title_zh": "就算文科生也不感到抱歉的世界",
-    "title_zh_aliases": [],
+    "title_zh_aliases": [
+      "就算是文科生，到異世界也不必感到抱歉"
+    ],
     "platforms": [
       "RidiBooks"
     ],
     "status": "完结",
     "derivatives": [
-      "台版实体书",
-      "有声书"
+      "韩版电子书",
+      "有声书",
+      "台版实体书"
     ],
     "url": "https://ridibooks.com/books/2378009513?_rdt_sid=BookDetailHomeAuthorProfile&_rdt_idx=2",
     "urls": [
@@ -427,7 +430,7 @@
     "verified": "已核实",
     "disputed": false,
     "submitted_at": "2026-12-23T11:09:42.000Z",
-    "updated_at": "2026-12-23T11:18:30.221Z",
+    "updated_at": "2026-12-24T14:11:43.371Z",
     "feedbacks": []
   },
   {
