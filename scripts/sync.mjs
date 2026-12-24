@@ -483,7 +483,9 @@ export function syncBooks({
     if (!target && !targetRaw.trim()) continue;
     if (str(fld[F.feedbackStatus]) !== '有效') continue;
     const actions = listOf(fld[F.feedbackAction]);
-    const type = actions.includes('纠错') ? '纠错' : (actions.includes('补充') ? '补充' : '');
+    // 反馈表只保留「纠错」；「补充」已撤（译名/衍生/状态等结构化补充走提交表的同名合并），
+    // 填了「补充」的反馈也不计入、不展示
+    const type = actions.includes('纠错') ? '纠错' : '';
     if (!type) continue;
     let book = null;
     // 先从富文本/原文中提取 URL 匹配（兼容飞书自动把链接转成带标题超链接的情况）
