@@ -28,18 +28,19 @@
     "derivatives": [
       "漫画",
       "韩版实体书",
+      "台版电子书",
       "台版实体书"
     ],
-    "url": null,
+    "url": "https://link-page.kakao.com/open/content?utm_source=sh_clip&series_id=71435527",
     "verified": "已核实",
-    "updated_at": "2026-12-24T07:03:09.397Z",
-    "urls": [],
+    "updated_at": "2026-12-24T11:07:27.820Z",
+    "urls": [
+      "https://link-page.kakao.com/open/content?utm_source=sh_clip&series_id=71435527"
+    ],
     "disputed": false,
-    "feedbacks": [
-      {
-        "type": "补充",
-        "text": "台版电子书"
-      }
+    "feedbacks": [],
+    "title_zh_aliases": [
+      "不出道就会死"
     ]
   },
   {
@@ -88,17 +89,12 @@
     ],
     "url": "https://ridibooks.com/library/books/7731287/",
     "verified": "已核实",
-    "updated_at": "2026-12-24T10:54:17.943Z",
+    "updated_at": "2026-12-24T11:07:27.820Z",
     "urls": [
       "https://ridibooks.com/library/books/7731287/"
     ],
     "disputed": false,
-    "feedbacks": [
-      {
-        "type": "补充",
-        "text": "韩版电子书"
-      }
-    ],
+    "feedbacks": [],
     "title_zh_aliases": [
       "名校EX级配角回放"
     ]
@@ -148,19 +144,17 @@
     ],
     "status": "完结",
     "derivatives": [
-      "漫画"
+      "漫画",
+      "韩版电子书"
     ],
-    "url": null,
+    "url": "https://ridibooks.com/library/books/7543057/",
     "verified": "已核实",
-    "updated_at": "2026-12-24T07:03:09.397Z",
-    "urls": [],
+    "updated_at": "2026-12-24T11:07:27.820Z",
+    "urls": [
+      "https://ridibooks.com/library/books/7543057/"
+    ],
     "disputed": false,
-    "feedbacks": [
-      {
-        "type": "补充",
-        "text": "韩版电子书"
-      }
-    ]
+    "feedbacks": []
   },
   {
     "id": "b009",
