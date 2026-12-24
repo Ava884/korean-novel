@@ -45,5 +45,6 @@ jobs:
             echo "无变化，跳过提交"
           else
             git commit -m "sync: 更新 books.json"
+            git pull --rebase
             git push
           fi
