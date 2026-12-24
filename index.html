@@ -453,11 +453,12 @@ function card(b){
   const derivField = deriv ? `<div class="field"><span class="flabel">衍生</span><span class="fcontent rowchips">${deriv}</span></div>` : '';
   // 已采纳（飞书反馈表「处理 = 有效」）的反馈：展开后才显示，小号灰字，与其它详情字段同款
   const fbItems = (Array.isArray(b.feedbacks) ? b.feedbacks : [])
-    .filter(x => x && x.type === '纠错' && x.text)
+    .filter(x => x && x.type === '纠错')
     .map(x => {
-      const full = String(x.text).replace(/\s+/g, ' ').trim();
-      const shown = full.length > 60 ? full.slice(0, 60) + '…' : full;
-      return `<span class="field fbrow"><span class="flabel">${esc(x.type)}</span><span class="fcontent"${full.length > 60 ? ` title="${esc(full)}"` : ''}>${esc(shown)}</span></span>`;
+      const full = String(x.text || '').replace(/\s+/g, ' ').trim();
+      // 不截断：完整展示，靠 CSS 自动换行（手机上也能看全）；备注为空时给提示，避免“有争议”无说明
+      if (!full) return `<span class="field fbrow"><span class="flabel">${esc(x.type)}</span><span class="fcontent dnone">未填写说明</span></span>`;
+      return `<span class="field fbrow"><span class="flabel">${esc(x.type)}</span><span class="fcontent">${esc(full)}</span></span>`;
     });
   let fbFields = '';
   if (fbItems.length) {
