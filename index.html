@@ -59,7 +59,7 @@
        background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;
        /* 全页默认不可选：避免手机点空白/文字附近被系统吸附成选词、弹出复制菜单；仅书名、译名和输入框可选中 */
        -webkit-user-select:none;user-select:none}
-  input,textarea,details.rowcard .ko,details.rowcard .zh2,details.rowcard .detail .fcontent{-webkit-user-select:text;user-select:text}
+  input,details.rowcard .ko,details.rowcard .zh2,details.rowcard .zaliases,details.rowcard .detail .fcontent{-webkit-user-select:text;user-select:text}
   details.rowcard .detail .chip,details.rowcard .detail .morebtn{-webkit-user-select:none;user-select:none}
   /* 切换白天/夜间时短暂启用颜色过渡（只在这 0.3 秒内生效，不影响平时的悬停与展开动画） */
   html.theme-anim body,html.theme-anim body *{transition:background-color .28s ease,color .28s ease,border-color .28s ease,box-shadow .28s ease}
@@ -67,7 +67,6 @@
   .wrap{max-width:960px;margin:0 auto;padding:20px 16px 60px}
   header h1{font-size:30px;font-weight:700;margin:6px 0 2px}
   header .sub{color:var(--muted);font-size:13px;margin-top:2px;min-height:18px}
-  header p{margin:0;color:var(--muted);font-size:13px}
   .bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px;align-items:center}
   input,select,button{font-family:inherit;font-size:14px;line-height:1.4;border:1px solid var(--line);border-radius:var(--r);
       padding:8px 12px;background:var(--card);color:var(--text)}
@@ -115,8 +114,6 @@
   .notice{background:var(--notice-bg);border:1px solid var(--notice-line);color:var(--notice-text);border-radius:var(--r);
           padding:10px 14px;font-size:13px;margin:14px 0 0;line-height:1.6}
   .notice .ic{width:13px;height:13px;vertical-align:-2px;margin:0 1px}
-  .field{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:2px}
-  .flabel{font-size:12px;color:var(--muted);flex:none}
   #list{display:flex;flex-direction:column;background:transparent}
   .empty{background:var(--card);border-radius:var(--r);color:var(--muted);font-size:13px;padding:20px 16px}
   details.rowcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:-10px 0 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -162,6 +159,12 @@
   .srow .ko{font-size:15px;font-weight:600;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
   .zhline{display:inline-flex;align-items:baseline;gap:4px;min-width:0;max-width:100%;flex:0 1 auto}
   .srow .zh2{color:var(--muted);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 又名：收起时只显示 +N 徽标；展开后徽标隐藏，全部译名紧跟在主译名后面（放不下自动换行） */
+  .zaliases{display:none;min-width:0;color:var(--muted);font-size:13px;word-break:break-word;overflow-wrap:anywhere}
+  .zaliases .zasep{margin:0 4px;color:var(--dim-muted)}
+  details.rowcard[open] .zhline{flex-wrap:wrap}
+  details.rowcard[open] .zaliases{display:inline}
+  details.rowcard[open] .moretag{display:none}
   .srow .rowchips{flex:none}
   details.rowcard[open] .srow{flex-wrap:wrap}
   /* 展开后原位去掉省略号，显示完整书名/译名 */
@@ -177,15 +180,14 @@
   .pbadge.r{background:#2F6BFF;color:#fff}
   .pbadge.n{background:#03C75A;color:#fff}
   .rowend{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
-  /* 详情收成一行：有内容才占位，没有的字段完全不出现；补充/纠错靠右 */
-  .rowcard .detail{padding:0 16px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-size:12px;line-height:1.5}
-  .rowcard .detail .field{display:inline-flex;align-items:center;gap:6px;margin-top:0;min-width:0;flex-wrap:wrap}
-  .rowcard .detail .flabel{flex:none;font-size:12px}
+  /* 详情：每个字段独占一行；有内容才占位，没有的字段完全不出现 */
+  .rowcard .detail{padding:0 16px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:12px;line-height:1.5}
+  .rowcard .detail .field{display:flex;align-items:baseline;gap:6px;margin-top:0;min-width:0;max-width:100%;flex-wrap:wrap}
+  .rowcard .detail .flabel{flex:none;font-size:12px;color:var(--muted)}
   .rowcard .detail .fcontent{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 4px;min-width:0;line-height:1.5;word-break:break-word}
-  .rowcard .detail .fcontent a{margin-right:0}
   .rowcard .detail .dnone{color:var(--muted);font-size:12px}
   /* 已采纳反馈：展开详情里与其它字段同款的小号灰字行 */
-  .rowcard .detail .fbfields{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 14px;min-width:0;max-width:100%}
+  .rowcard .detail .fbfields{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;max-width:100%}
   .rowcard .detail .fbrow{max-width:100%}
   /* 分页条：左「共 N 条」，右侧控件；宽屏=标准型（每页条数 + 页码 + 跳页），≤640px=简洁型（‹ 6 / 13 ›） */
   .pager{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 0;font-size:13px;color:var(--muted)}
@@ -312,7 +314,7 @@
     .zhline{display:flex}
     .rowend{margin-left:0;align-self:start;gap:4px}
     .pinbtn{width:30px;height:30px}
-    .rowcard .detail{padding:0 12px 10px;gap:2px 10px}
+    .rowcard .detail{padding:0 12px 10px;gap:4px}
     /* 分页简洁型：隐藏每页条数、页码、跳页，只留「共 N 条 ‹ 6 / 13 ›」 */
     .psize,.pgjump,.pgnums{display:none}
     .pgsimple{display:inline-flex;align-items:center}
@@ -391,6 +393,16 @@ const PLATFORM_SHORT = {'KakaoPage':{s:'K',c:'k'},'RidiBooks':{s:'R',c:'r'},'Nav
 // 兼容数据里旧的大小写写法（如 Ridibooks / ridibooks）
 const PLATFORM_CANON = {'kakaopage':'KakaoPage','ridibooks':'RidiBooks','naverseries':'NaverSeries'};
 const canonPlat = p => PLATFORM_CANON[String(p == null ? '' : p).toLowerCase().replace(/\s+/g, '')] || p;
+// 链接显示名：不显示域名，按平台名显示（同平台多条链接由 card() 按出现顺序编号 1、2、3…）
+const LINK_SITES = [['kakao.com','KakaoPage'],['ridibooks.com','RidiBooks'],['ridi.com','RidiBooks'],['naver.com','NaverSeries']];
+function linkSite(host){
+  const h = String(host || '').toLowerCase();
+  for (let i = 0; i < LINK_SITES.length; i++){
+    const d = LINK_SITES[i][0];
+    if (h === d || h.endsWith('.' + d)) return LINK_SITES[i][1];
+  }
+  return h || '官网链接';
+}
 const STATUSES = ['连载','完结','停更','未知'];
 const VERIFY_ICON = {'已核实':'ok','待核实':'wait','已下架':'down'};
 
@@ -429,10 +441,13 @@ function card(b){
   const disputed = b.disputed ? `<span class="badge b-down" data-tip="有争议" aria-label="有争议">${ic('disputed')}</span>` : '';
   const hideLinks = b.verified === '已核实' || b.verified === '已下架';
   const rawUrls = hideLinks ? [] : ((Array.isArray(b.urls) && b.urls.length) ? b.urls : (b.url ? [b.url] : []));
+  const linkSeq = {};
   const linkItems = rawUrls.map(u=>{
     const parsed = safeHttpUrl(u);
     if (!parsed) return '';
-    return `<a href="${esc(parsed.href)}" target="_blank" rel="noopener noreferrer">${esc(parsed.hostname||'官网链接')} ↗</a>`;
+    const site = linkSite(parsed.hostname);
+    linkSeq[site] = (linkSeq[site] || 0) + 1;
+    return `<a href="${esc(parsed.href)}" target="_blank" rel="noopener noreferrer">${esc(site)} ${linkSeq[site]}</a>`;
   }).filter(Boolean);
   let direct = '';
   if (linkItems.length) {
@@ -441,14 +456,6 @@ function card(b){
       (restLinks.length ? `<span class="moreitems" hidden>${restLinks.join('')}</span><button type="button" class="morebtn" data-more="1" aria-label="显示全部链接">+${restLinks.length}</button>` : '');
   }
   const aliasList = (b.title_zh_aliases || []).filter(Boolean);
-  let aliases = '';
-  if (aliasList.length) {
-    const restAlias = aliasList.slice(2);
-    const firstPart = aliasList.slice(0,2).map(a=>esc(a)).join('、');
-    aliases = `<div class="field"><span class="flabel">又名</span><span class="fcontent">${firstPart}` +
-      (restAlias.length ? `<span class="moreitems" hidden>、${restAlias.map(a=>esc(a)).join('、')}</span><button type="button" class="morebtn" data-more="1" aria-label="显示全部译名">+${restAlias.length}</button>` : '') +
-      `</span></div>`;
-  }
   const statusChip = b.status ? `<span class="chip status">${esc(b.status)}</span>` : '';
   const derivField = deriv ? `<div class="field"><span class="flabel">衍生</span><span class="fcontent rowchips">${deriv}</span></div>` : '';
   // 已采纳（飞书反馈表「处理 = 有效」）的反馈：展开后才显示，小号灰字，与其它详情字段同款
@@ -467,10 +474,18 @@ function card(b){
       (restFb.length ? `<span class="moreitems" hidden>${restFb.join('')}</span><button type="button" class="morebtn" data-more="1" aria-label="显示全部反馈">+${restFb.length}</button>` : '') +
       `</span>`;
   }
-  const zline = (b.title_zh || aliasList.length)
-    ? `<span class="zhline">${b.title_zh ? `<span class="zh2">${esc(b.title_zh)}</span>` : ''}${aliasList.length ? `<span class="moretag" data-tip="另有 ${aliasList.length} 个译名">+${aliasList.length}</span>` : ''}</span>`
+  const aliasSep = '<span class="zasep">／</span>';
+  const aliasesInline = aliasList.length
+    ? `<span class="zaliases">${b.title_zh ? aliasSep : ''}${aliasList.map((a,i)=> (i ? aliasSep : '') + esc(a)).join('')}</span>`
     : '';
-  const hasDetail = !!(derivField || aliases || direct || fbFields);
+  const zline = (b.title_zh || aliasList.length)
+    ? `<span class="zhline">${b.title_zh ? `<span class="zh2">${esc(b.title_zh)}</span>` : ''}${aliasList.length ? `<span class="moretag" data-tip="另有 ${aliasList.length} 个译名">+${aliasList.length}</span>` : ''}${aliasesInline}</span>`
+    : '';
+  const linkField = direct ? `<div class="field"><span class="flabel">链接</span><span class="fcontent">${direct}</span></div>` : '';
+  const hasDetail = !!(derivField || linkField || fbFields);
+  const detailHtml = hasDetail
+    ? `<div class="detail">${derivField}${linkField}${fbFields}</div>`
+    : (aliasList.length ? '' : '<div class="detail"><span class="dnone">暂无更多信息</span></div>');
   return `<details class="rowcard" data-id="${esc(b.id)}">
     <summary>
       <span class="tri" data-tip="点击展开"></span>
@@ -481,13 +496,7 @@ function card(b){
       </span>
       <span class="rowend">${disputed}${verdict}<button type="button" class="pinbtn" data-pin="1" aria-label="钉住本条" aria-pressed="false" data-tip="钉住本条，保持展开">${ic('pin')}</button></span>
     </summary>
-    <div class="detail">
-      ${derivField}
-      ${aliases}
-      ${direct ? `<div class="field"><span class="flabel">链接</span><span class="fcontent">${direct}</span></div>` : ''}
-      ${fbFields}
-      ${hasDetail ? '' : '<span class="dnone">暂无更多信息</span>'}
-    </div>
+    ${detailHtml}
   </details>`;
 }
 
@@ -750,7 +759,7 @@ function onRowClick(e){
     const selObj = window.getSelection ? window.getSelection() : null;
     const hasSel = !!(selObj && String(selObj).trim());
     const selInThisCard = !!(hasSel && ((selObj.anchorNode && d.contains(selObj.anchorNode)) || (selObj.focusNode && d.contains(selObj.focusNode))));
-    if (selInThisCard && e.target.closest('.ko, .zh2')) { e.preventDefault(); return; }
+    if (selInThisCard && e.target.closest('.ko, .zh2, .zaliases')) { e.preventDefault(); return; }
     if (hasSel && selObj.removeAllRanges) selObj.removeAllRanges();
     // 已钉住：点卡片其他位置不收起、不取消钉住；只有再点图钉按钮才解除
     if (pinnedIds[id] && d.open) { e.preventDefault(); return; }
@@ -762,7 +771,7 @@ $('list').addEventListener('click', onRowClick);
 // 点卡片以外的区域：收起当前展开、且未钉住的卡片（钉住的只能点图钉解除）
 let cardDownInTitle = false;
 document.addEventListener('pointerdown', e=>{
-  cardDownInTitle = !!(e.target && e.target.closest && e.target.closest('.ko, .zh2'));
+  cardDownInTitle = !!(e.target && e.target.closest && e.target.closest('.ko, .zh2, .zaliases'));
 }, true);
 document.addEventListener('click', e=>{
   if (e.target && e.target.closest && e.target.closest('details.rowcard')) { cardDownInTitle = false; return; }
