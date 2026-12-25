@@ -310,12 +310,14 @@
     #q{min-width:0;flex:1 1 100%}
     .seg{flex-wrap:wrap}
     .seg button{padding:7px 14px}
-    details.rowcard > summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:6px;row-gap:0;align-items:start;padding:11px 12px}
-    .tri{align-self:start;margin-top:1px}
-    .srow{flex-direction:column;align-items:stretch;gap:3px}
+    details.rowcard > summary{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;align-items:start;padding:11px 12px}
+    .tri{grid-column:1;grid-row:1;align-self:start;margin-top:1px}
+    .srow{grid-column:2;grid-row:1;min-width:0;flex-direction:column;align-items:stretch;gap:3px}
     .zhline{display:flex}
-    .rowend{margin-left:0;align-self:start;gap:4px}
-    .pinbtn{width:30px;height:30px}
+    .rowend{grid-column:2;grid-row:1;justify-self:end;align-self:start;margin-left:0;gap:4px}
+    .srow .ko{padding-right:54px}
+    .pinbtn{width:24px;height:24px;position:relative}
+    .rowend .pinbtn::after{content:'';position:absolute;inset:-6px}
     .rowcard .detail{padding:0 12px 10px;gap:4px}
     /* 分页简洁型：隐藏每页条数、页码、跳页，只留「共 N 条 ‹ 6 / 13 ›」 */
     .psize,.pgjump,.pgnums{display:none}
