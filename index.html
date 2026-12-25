@@ -171,12 +171,8 @@
   details.rowcard[open] .srow{flex-wrap:wrap}
   /* 展开后原位去掉省略号，显示完整书名/译名 */
   details.rowcard[open] .srow .ko,details.rowcard[open] .srow .zh2{white-space:normal;overflow:visible}
-  /* 展开后：译名块占满整行，写满到最右再换行；不因右侧图标独占一列而留空 */
-  details.rowcard[open] .zhline{flex:1 1 100%;width:100%}
-  /* 桌面端展开时图标仍只对齐韩文名一行，中文名可写到整行最右 */
-  details.rowcard[open] > summary .rowend{position:absolute;top:12px;right:16px;margin-left:0}
-  details.rowcard[open] > summary .srow{padding-right:0}
-  details.rowcard[open] .srow .ko{padding-right:56px}
+  /* 展开后：译名区改为普通行内排版（主译名 + “/” + 全部又名连成一段），写到整行最右再折行，不再整块被挤到下一行 */
+  details.rowcard[open] .zhline{display:block;flex:1 1 100%;width:100%}
   .moretag{flex:none;font-size:11px;line-height:1.5;padding:0 5px;border-radius:999px;background:var(--tag-platform-bg);color:var(--muted);font-weight:600}
   .morebtn{display:inline-flex;align-items:center;justify-content:center;margin-left:4px;padding:0 7px;height:20px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--brand);font:inherit;font-size:12px;line-height:1;cursor:pointer;vertical-align:baseline}
   .morebtn:hover{background:var(--hover)}
@@ -332,6 +328,12 @@
     /* 箭头视觉 32px，透明热区扩到 44px，方便手指点按 */
     .pgarrow{position:relative}
     .pgarrow::after{content:'';position:absolute;inset:-6px}
+  }
+  /* 桌面端展开：图标仍只在韩文名一行右上角，中文译名写满整行；手机上展开/收起图标位置完全不变 */
+  @media (min-width:641px){
+    details.rowcard[open] > summary .rowend{position:absolute;top:12px;right:16px;margin-left:0}
+    details.rowcard[open] > summary .srow{padding-right:0}
+    details.rowcard[open] .srow .ko{padding-right:56px}
   }
 </style>
 <!-- 数据脚本用 defer 与页面并行下载；固定地址，配合 Pages 的 10 分钟缓存 -->
