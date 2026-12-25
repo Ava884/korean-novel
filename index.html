@@ -12,6 +12,10 @@
   :root{
     color-scheme: light;
     --r:6px; --r-sm:3px;
+    /* 列表卡片统一排版：四边内边距 12px / 左侧箭头列 10px / 列间距 4px / 统一行高 22px / 统一行距 6px */
+    --rc-pad:12px; --rc-arrow:10px; --rc-gap:4px;
+    --rc-indent:calc(var(--rc-pad) + var(--rc-arrow) + var(--rc-gap));
+    --rc-line:22px; --rc-gap-y:6px;
     --bg:#F5F2EA; --card:#FFFEFB; --line:#E8E2D4; --line-strong:#D4CAB4;
     --text:#211E19; --muted:#7B7568;
     --brand:#8A5A12; --brand-fill:#E7B94C; --on-brand:#241B08;
@@ -109,7 +113,7 @@
   .b-ok{background:var(--ok-bg);color:var(--ok-text)}
   .b-wait{background:var(--wait-bg);color:var(--wait-text)}
   .b-down{background:var(--down-bg);color:var(--down-text)}
-  .chip{font-size:12px;padding:3px 9px;border-radius:var(--r-sm);background:var(--tag-platform-bg);color:var(--tag-platform-text)}
+  .chip{display:inline-flex;align-items:center;height:var(--rc-line);padding:0 8px;border-radius:var(--r-sm);font-size:12px;line-height:1;background:var(--tag-platform-bg);color:var(--tag-platform-text)}
   .chip.status{background:var(--st-unknown-bg);color:var(--st-unknown-text)}
   .chip.status[data-status="连载"]{background:var(--st-run-bg);color:var(--st-run-text)}
   .chip.status[data-status="完结"]{background:var(--st-done-bg);color:var(--st-done-text)}
@@ -150,22 +154,28 @@
   #list.has-open details.rowcard:not([open]) .moretag{background:var(--dim-tag-bg);color:var(--dim-muted)}
   @keyframes popIn{from{transform:translateY(4px)}to{transform:none}}
   @media (prefers-reduced-motion: reduce){details.rowcard[open],.menu-pop{animation:none}}
-  .pinbtn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:none;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;flex:none}
+  /* 图钉：无边框裸图标（透明按钮，悬停只出淡底色）；占位仍 20×20 与状态徽章同一行高，
+     并用 -4px 右外边距把按钮伸进右留白，让图钉墨迹的右缘也落在距卡片内侧 12px 处，与其它图标对齐 */
+  .pinbtn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;margin-right:-4px;border:none;border-radius:5px;background:transparent;color:var(--muted);cursor:pointer;flex:none}
   .pinbtn:hover{background:var(--hover);color:var(--text)}
-  /* 钉住：无边框/无底色，只用主题色实心 + 图钉倾斜 45° 表示 */
+  /* 钉住：图标改主题色、实心并倾斜 45° 表示 */
   .pinbtn.on{color:var(--brand)}
-  .pinbtn .ic{width:15px;height:15px;stroke-width:1.9;transition:transform .18s ease}
+  .pinbtn .ic{width:14px;height:14px;stroke-width:1.9;transition:transform .18s ease}
   .pinbtn.on .ic{fill:currentColor;transform:rotate(45deg)}
   @media (prefers-reduced-motion: reduce){.pinbtn .ic{transition:none}}
-  details.rowcard > summary{position:relative;list-style:none;display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;cursor:pointer;padding:12px 16px;border-radius:var(--r)}
+  /* 卡片统一排版：四边 12px 内边距；左列 10px 箭头 + 4px 间距，标题/译名/标签/详情共用同一条左边缘；
+     所有行统一 22px 行高、6px 行距，行内元素垂直居中 */
+  details.rowcard > summary{position:relative;list-style:none;display:flex;align-items:center;gap:0 var(--rc-gap);flex-wrap:wrap;cursor:pointer;padding:var(--rc-pad);border-radius:var(--r)}
   details.rowcard > summary:hover,details.rowcard > summary:active{background:var(--hover)}
   details.rowcard[open] > summary,details.rowcard[open] > summary:hover{background:transparent}
   details.rowcard > summary::-webkit-details-marker{display:none}
-  .tri{position:relative;font-size:21px;line-height:1;color:var(--muted);flex:none;align-self:center;cursor:pointer;transition:color .15s}
-  .tri::before{content:"▸";display:block;transition:transform .15s}
+  /* 有详情时底部留白交给 .detail 统一给，使「标签行 → 详情」的行距与其它行一致 */
+  details.rowcard[open].has-detail > summary{padding-bottom:0}
+  details.rowcard[open] > summary{align-items:flex-start}
+  /* 箭头：CSS 画的 6×8 小三角，贴齐箭头列左边缘（= 卡片左留白 12px），不用字体字形避免各设备偏移/大小不一 */
+  .tri{position:relative;display:inline-flex;align-items:center;justify-content:flex-start;width:var(--rc-arrow);height:var(--rc-line);color:var(--muted);flex:none;cursor:pointer;transition:color .15s}
+  .tri::before{content:"";display:block;width:0;height:0;border-style:solid;border-width:4px 0 4px 6px;border-color:transparent transparent transparent currentColor;transition:transform .15s}
   details.rowcard[open] .tri::before{transform:rotate(90deg)}
-  /* 展开后内容变多行，箭头仍固定在第一行（韩文名）左侧，不随整块垂直居中掉到中间 */
-  details.rowcard[open] .tri{align-self:flex-start;margin-top:1px}
   .tri:hover{color:var(--text)}
 
   /* 全局唯一气泡：固定定位，只显示在内容区右侧的页面留白里，不遮挡任何内容 */
@@ -173,42 +183,49 @@
   #tip-pop.show{opacity:1;visibility:visible}
   #tip-pop::before{content:"";position:absolute;left:-4px;top:50%;margin-top:-4px;width:0;height:0;border:4px solid transparent;border-right-color:var(--text);border-left:0}
   #tip-pop.arr-r::before{left:auto;right:-4px;border-right:0;border-left:4px solid var(--text)}
-  /* 收起时强制单行，所有卡片高度一致；展开后允许换行显示全文 */
-  .srow{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:nowrap;flex:1;min-width:0}
-  .srow .ko{font-size:15px;font-weight:600;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
-  .zhline{display:inline-flex;align-items:baseline;gap:4px;min-width:0;max-width:100%;flex:0 1 auto}
-  .srow .zh2{color:var(--muted);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* 收起时强制单行，所有卡片高度一致 */
+  .srow{display:flex;align-items:center;gap:4px 8px;flex-wrap:nowrap;flex:1;min-width:0;min-height:var(--rc-line)}
+  .srow .ko{font-size:15px;font-weight:600;line-height:var(--rc-line);min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+  .zhline{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;flex:0 1 auto;font-size:13px;line-height:var(--rc-line)}
+  .srow .zh2{color:var(--muted);font-size:13px;line-height:var(--rc-line);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* 又名：收起时只显示 +N 徽标；展开后徽标隐藏，全部译名紧跟在主译名后面（放不下自动换行） */
-  .zaliases{display:none;min-width:0;color:var(--muted);font-size:13px;word-break:break-word;overflow-wrap:anywhere}
+  .zaliases{display:none;min-width:0;color:var(--muted);font-size:13px;line-height:var(--rc-line);word-break:break-word;overflow-wrap:anywhere}
   .zaliases .zasep{color:var(--dim-muted)}
   details.rowcard[open] .zhline{flex-wrap:wrap;gap:0}
   details.rowcard[open] .zaliases{display:inline}
   details.rowcard[open] .moretag{display:none}
   .srow .rowchips{flex:none}
-  details.rowcard[open] .srow{flex-wrap:wrap}
+  /* 展开后：标题 → 译名 → 标签，各自独占一行，行高与行距统一 */
+  details.rowcard[open] .srow{flex-direction:column;align-items:stretch;gap:var(--rc-gap-y);flex:1 1 0}
   /* 展开后原位去掉省略号，显示完整书名/译名 */
   details.rowcard[open] .srow .ko,details.rowcard[open] .srow .zh2{white-space:normal;overflow:visible}
   /* 展开后：译名区改为普通行内排版（主译名 + “/” + 全部又名连成一段），写到整行最右再折行，不再整块被挤到下一行 */
-  details.rowcard[open] .zhline{display:block;flex:1 1 100%;width:100%}
-  .moretag{flex:none;font-size:11px;line-height:1.5;padding:0 5px;border-radius:999px;background:var(--tag-platform-bg);color:var(--muted);font-weight:600}
+  /* 展开后内容列左右对称：文字块右缩进与左缩进一致（= 卡片内边距 + 箭头列 + 列间距），不再贴到右内边距 */
+  details.rowcard[open] .zhline{display:block;width:100%;padding-right:calc(var(--rc-indent) - var(--rc-pad))}
+  details.rowcard[open] .srow .rowchips{padding-right:calc(var(--rc-indent) - var(--rc-pad))}
+  .moretag{flex:none;display:inline-flex;align-items:center;height:20px;font-size:11px;line-height:1;padding:0 6px;border-radius:999px;background:var(--tag-platform-bg);color:var(--muted);font-weight:600}
   .morebtn{display:inline-flex;align-items:center;justify-content:center;margin-left:4px;padding:0 7px;height:20px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--brand);font:inherit;font-size:12px;line-height:1;cursor:pointer;vertical-align:baseline}
   .morebtn:hover{background:var(--hover)}
   .moreitems[hidden]{display:none}
-  .rowchips{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
-  .rowchips .chip{font-size:11px;padding:1px 7px}
-  .pbadge{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:5px;font-size:11px;font-weight:700;line-height:1;flex:none}
+  .rowchips{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:var(--rc-line)}
+  .rowchips:empty{display:none}
+  .rowchips .chip{font-size:11px;padding:0 7px}
+  .pbadge{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;font-size:11px;font-weight:700;line-height:1;flex:none}
   .pbadge.k{background:#FEE500;color:#3C1E1E}
   .pbadge.r{background:#2F6BFF;color:#fff}
   .pbadge.n{background:#03C75A;color:#fff}
-  .rowend{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
-  /* 详情：每个字段独占一行；有内容才占位，没有的字段完全不出现 */
-  .rowcard .detail{padding:0 16px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:12px;line-height:1.5}
-  .rowcard .detail .field{display:flex;align-items:baseline;gap:6px;margin-top:0;min-width:0;max-width:100%;flex-wrap:wrap}
-  .rowcard .detail .flabel{flex:none;font-size:12px;color:var(--muted)}
-  .rowcard .detail .fcontent{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 4px;min-width:0;line-height:1.5;word-break:break-word}
-  .rowcard .detail .dnone{color:var(--muted);font-size:12px}
+  .rowend{display:inline-flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+  /* 详情列表：左边缘与上方标题/译名/标签对齐（缩进=左内边距+箭头列+列间距）；
+     每个字段行统一 22px 行高、行与行统一 6px 间距（标签/文本/贴纸/换行后的第二行都一致） */
+  .rowcard .detail{padding:var(--rc-gap-y) var(--rc-indent) var(--rc-pad) var(--rc-indent);display:flex;flex-direction:column;align-items:flex-start;gap:var(--rc-gap-y);font-size:12px;line-height:var(--rc-line)}
+  .rowcard .detail .field{display:flex;align-items:flex-start;gap:6px;margin-top:0;min-width:0;max-width:100%;flex-wrap:wrap;line-height:22px}
+  .rowcard .detail .flabel{flex:none;font-size:12px;line-height:22px;color:var(--muted)}
+  .rowcard .detail .fcontent{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 4px;min-width:0;line-height:22px;word-break:break-word}
+  .rowcard .detail .dnone{color:var(--muted);font-size:12px;line-height:22px}
+  /* 详情里的贴纸（如「漫画」）也统一 22px 高，使「衍生」行与纯文字行等高 */
+  .rowcard .detail .rowchips .chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:11px;line-height:1}
   /* 已采纳反馈：展开详情里与其它字段同款的小号灰字行 */
-  .rowcard .detail .fbfields{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;max-width:100%}
+  .rowcard .detail .fbfields{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;max-width:100%}
   .rowcard .detail .fbrow{max-width:100%}
   /* 分页条：左「共 N 条」，右侧控件；宽屏=标准型（每页条数 + 页码 + 跳页），≤640px=简洁型（‹ 6 / 13 ›） */
   .pager{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 0;font-size:13px;color:var(--muted)}
@@ -269,13 +286,15 @@
     font-weight:700;letter-spacing:.01em;
   }
   details.rowcard .detail .flabel{font-family:"Noto Serif SC","Songti SC",SimSun,serif;letter-spacing:.04em}
-  /* 标签 / 徽章 / 平台徽标：方角小标签 + 同色细描边（索引贴纸、小印章） */
+  /* 标签 / 徽章 / 平台徽标：统一用真实的 1px 细边框（不再用 box-shadow 假描边）；图钉保持裸图标无边框 */
   .chip{border:1px solid rgba(110,85,35,.16)}
-  html[data-theme="dark"] .chip{border-color:rgba(255,240,210,.10)}
-  .pbadge{border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.10)}
-  .badge{border-radius:5px;box-shadow:inset 0 0 0 1px rgba(90,70,40,.14)}
-  html[data-theme="dark"] .badge{box-shadow:inset 0 0 0 1px rgba(255,240,210,.12)}
-  .moretag{border-radius:3px;box-shadow:inset 0 0 0 1px rgba(90,70,40,.12)}
+  .pbadge{border:1px solid rgba(0,0,0,.12);border-radius:5px}
+  .badge{border:1px solid rgba(90,70,40,.16);border-radius:5px}
+  .moretag{border:1px solid rgba(90,70,40,.12);border-radius:3px}
+  html[data-theme="dark"] .chip,
+  html[data-theme="dark"] .pbadge,
+  html[data-theme="dark"] .badge,
+  html[data-theme="dark"] .moretag{border-color:rgba(255,240,210,.12)}
   /* 公告：借阅卡 / 藏书票 —— 虚线边 + 左侧粗线 + 小方章「公告」 */
   .notice{
     border:1px dashed var(--notice-line);
@@ -329,16 +348,17 @@
     #q{min-width:0;flex:1 1 100%}
     .seg{flex-wrap:wrap}
     .seg button{padding:7px 14px}
-    details.rowcard > summary{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;align-items:start;padding:11px 12px}
-    .tri{grid-column:1;grid-row:1;align-self:start;margin-top:1px}
-    .srow{grid-column:2;grid-row:1;min-width:0;flex-direction:column;align-items:stretch;gap:3px}
+    details.rowcard > summary{display:grid;grid-template-columns:var(--rc-arrow) minmax(0,1fr);column-gap:var(--rc-gap);align-items:start;padding:var(--rc-pad)}
+    .tri{grid-column:1;grid-row:1;align-self:start;margin-top:0}
+    .srow{grid-column:2;grid-row:1;min-width:0;flex-direction:column;align-items:stretch;gap:var(--rc-gap-y)}
     .zhline{display:flex}
-    .rowend{grid-column:2;grid-row:1;justify-self:end;align-self:start;margin-left:0;gap:4px}
+    .rowend{grid-column:2;grid-row:1;justify-self:end;align-self:start;margin-left:0;margin-top:1px;gap:6px}
     .srow .ko{padding-right:54px}
     .rowcard.has-disputed .srow .ko{padding-right:76px}
-    .pinbtn{width:24px;height:24px;position:relative}
-    .rowend .pinbtn::after{content:'';position:absolute;inset:-6px}
-    .rowcard .detail{padding:0 12px 10px;gap:4px}
+    /* 图钉视觉仍是 20×20 方框，透明热区扩到 36×36 方便手指点按（不影响布局） */
+    .pinbtn{position:relative}
+    .rowend .pinbtn::after{content:'';position:absolute;inset:-8px}
+    .rowcard .detail{padding:var(--rc-gap-y) var(--rc-indent) var(--rc-pad) var(--rc-indent)}
     /* 分页简洁型：隐藏每页条数、页码、跳页，只留「共 N 条 ‹ 6 / 13 ›」 */
     .psize,.pgjump,.pgnums{display:none}
     .pgsimple{display:inline-flex;align-items:center}
@@ -349,9 +369,9 @@
   }
   /* 桌面端展开：图标仍只在韩文名一行右上角，中文译名写满整行；手机上展开/收起图标位置完全不变 */
   @media (min-width:641px){
-    details.rowcard[open] > summary .rowend{position:absolute;top:12px;right:16px;margin-left:0}
+    details.rowcard[open] > summary .rowend{position:absolute;top:calc(var(--rc-pad) + (var(--rc-line) - 20px)/2);right:var(--rc-pad);margin-left:0}
     details.rowcard[open] > summary .srow{padding-right:0}
-    details.rowcard[open] .srow .ko{padding-right:56px}
+    details.rowcard[open] .srow .ko{padding-right:54px}
     details.rowcard[open].has-disputed .srow .ko{padding-right:80px}
   }
 </style>
@@ -515,7 +535,7 @@ function card(b){
   const detailHtml = hasDetail
     ? `<div class="detail">${derivField}${linkField}${fbFields}</div>`
     : (aliasList.length ? '' : '<div class="detail"><span class="dnone">暂无更多信息</span></div>');
-  return `<details class="rowcard${b.disputed ? ' has-disputed' : ''}" data-id="${esc(b.id)}">
+  return `<details class="rowcard${b.disputed ? ' has-disputed' : ''}${detailHtml ? ' has-detail' : ''}" data-id="${esc(b.id)}">
     <summary>
       <span class="tri" data-tip="点击展开"></span>
       <span class="srow">
