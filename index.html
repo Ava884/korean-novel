@@ -20,6 +20,11 @@
     --down-bg:#F1E3D2; --down-text:#7A4A22;
     --tag-platform-bg:#EFEBDE; --tag-platform-text:#5F5642;
     --tag-status-bg:#ECE9DF; --tag-status-text:#5B5647;
+    /* 连载状态标签：按飞书选项圆点的颜色（连载绿 / 停更黄 / 完结粉 / 其他灰）做浅底深字 */
+    --st-run-bg:#DDF4DF; --st-run-text:#256E36;
+    --st-done-bg:#FFDADA; --st-done-text:#B23B3B;
+    --st-pause-bg:#FFF1A8; --st-pause-text:#7A5A00;
+    --st-unknown-bg:#F0F0F0; --st-unknown-text:#6E6E6E;
     --tag-deriv-bg:#F9E7A9; --tag-deriv-text:#6F4E0A;
     --notice-bg:#FAF0CB; --notice-line:#E6D494; --notice-text:#6A4D12;
     --hover:#F7F4EC;
@@ -40,6 +45,10 @@
     --down-bg:#3A2B1F; --down-text:#E2BA92;
     --tag-platform-bg:#2B2925; --tag-platform-text:#D6C6A2;
     --tag-status-bg:#2A2825; --tag-status-text:#B7AF9F;
+    --st-run-bg:#1D3423; --st-run-text:#7CD38E;
+    --st-done-bg:#3D2224; --st-done-text:#F2A1A1;
+    --st-pause-bg:#3A3315; --st-pause-text:#F0D267;
+    --st-unknown-bg:#2B2B2B; --st-unknown-text:#A8A8A8;
     --tag-deriv-bg:#3A311B; --tag-deriv-text:#E8C97F;
     --notice-bg:#2A2416; --notice-line:#4F4227; --notice-text:#E8D09A;
     --hover:#262420;
@@ -101,7 +110,13 @@
   .b-wait{background:var(--wait-bg);color:var(--wait-text)}
   .b-down{background:var(--down-bg);color:var(--down-text)}
   .chip{font-size:12px;padding:3px 9px;border-radius:var(--r-sm);background:var(--tag-platform-bg);color:var(--tag-platform-text)}
-  .chip.status{background:var(--tag-status-bg);color:var(--tag-status-text)}
+  .chip.status{background:var(--st-unknown-bg);color:var(--st-unknown-text)}
+  .chip.status[data-status="连载"]{background:var(--st-run-bg);color:var(--st-run-text)}
+  .chip.status[data-status="完结"]{background:var(--st-done-bg);color:var(--st-done-text)}
+  .chip.status[data-status="停更"]{background:var(--st-pause-bg);color:var(--st-pause-text)}
+  .chip.status[data-status="未知"],
+  .chip.status[data-status="其他"],
+  .chip.status[data-status="其他(填写备注)"]{background:var(--st-unknown-bg);color:var(--st-unknown-text)}
   .chip.deriv{background:var(--tag-deriv-bg);color:var(--tag-deriv-text)}
   .menu-wrap{position:relative}
   .menu-pop{position:absolute;right:0;top:calc(100% + 6px);min-width:150px;padding:6px;display:flex;flex-direction:column;gap:2px;
@@ -149,6 +164,8 @@
   .tri{position:relative;font-size:21px;line-height:1;color:var(--muted);flex:none;align-self:center;cursor:pointer;transition:color .15s}
   .tri::before{content:"▸";display:block;transition:transform .15s}
   details.rowcard[open] .tri::before{transform:rotate(90deg)}
+  /* 展开后内容变多行，箭头仍固定在第一行（韩文名）左侧，不随整块垂直居中掉到中间 */
+  details.rowcard[open] .tri{align-self:flex-start;margin-top:1px}
   .tri:hover{color:var(--text)}
 
   /* 全局唯一气泡：固定定位，只显示在内容区右侧的页面留白里，不遮挡任何内容 */
@@ -318,6 +335,7 @@
     .zhline{display:flex}
     .rowend{grid-column:2;grid-row:1;justify-self:end;align-self:start;margin-left:0;gap:4px}
     .srow .ko{padding-right:54px}
+    .rowcard.has-disputed .srow .ko{padding-right:76px}
     .pinbtn{width:24px;height:24px;position:relative}
     .rowend .pinbtn::after{content:'';position:absolute;inset:-6px}
     .rowcard .detail{padding:0 12px 10px;gap:4px}
@@ -334,6 +352,7 @@
     details.rowcard[open] > summary .rowend{position:absolute;top:12px;right:16px;margin-left:0}
     details.rowcard[open] > summary .srow{padding-right:0}
     details.rowcard[open] .srow .ko{padding-right:56px}
+    details.rowcard[open].has-disputed .srow .ko{padding-right:80px}
   }
 </style>
 <!-- 数据脚本用 defer 与页面并行下载；固定地址，配合 Pages 的 10 分钟缓存 -->
@@ -468,7 +487,7 @@ function card(b){
       (restLinks.length ? `<span class="moreitems" hidden>${restLinks.join('')}</span><button type="button" class="morebtn" data-more="1" aria-label="显示全部链接">+${restLinks.length}</button>` : '');
   }
   const aliasList = (b.title_zh_aliases || []).filter(Boolean);
-  const statusChip = b.status ? `<span class="chip status">${esc(b.status)}</span>` : '';
+  const statusChip = b.status ? `<span class="chip status" data-status="${esc(b.status)}">${esc(b.status)}</span>` : '';
   const derivField = deriv ? `<div class="field"><span class="flabel">衍生</span><span class="fcontent rowchips">${deriv}</span></div>` : '';
   // 已采纳（飞书反馈表「处理 = 有效」）的反馈：展开后才显示，小号灰字，与其它详情字段同款
   const fbItems = (Array.isArray(b.feedbacks) ? b.feedbacks : [])
@@ -498,7 +517,7 @@ function card(b){
   const detailHtml = hasDetail
     ? `<div class="detail">${derivField}${linkField}${fbFields}</div>`
     : (aliasList.length ? '' : '<div class="detail"><span class="dnone">暂无更多信息</span></div>');
-  return `<details class="rowcard" data-id="${esc(b.id)}">
+  return `<details class="rowcard${b.disputed ? ' has-disputed' : ''}" data-id="${esc(b.id)}">
     <summary>
       <span class="tri" data-tip="点击展开"></span>
       <span class="srow">
