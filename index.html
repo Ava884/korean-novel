@@ -364,7 +364,6 @@
   <symbol id="i-ok" viewBox="0 0 16 16"><path d="M3.6 8.4l2.9 2.9 5.9-6.8"/></symbol>
   <symbol id="i-wait" viewBox="0 0 16 16"><path d="M5.9 6.2a2.15 2.15 0 1 1 3.35 1.82c-.75.52-1.25 1.03-1.25 1.43"/><circle cx="8" cy="12.3" r=".9" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-disputed" viewBox="0 0 16 16"><path d="M8 3.6v5.6"/><circle cx="8" cy="12.2" r=".95" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="i-down" viewBox="0 0 16 16"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol>
   <symbol id="i-chev" viewBox="0 0 12 12"><path d="M2.6 4.4L6 7.8l3.4-3.4"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
@@ -390,7 +389,7 @@
     </div>
   </header>
 
-  <section class="notice"><b>公告</b>网站还在测试中，没做分类，目前优先收录无CP类。本站资料为网友共同整理，仅供参考。发现错误可点右上角菜单中的「纠错反馈」；补充译名、衍生、状态等信息请用「提交新书 / 补充」填同名书。列表标记：<span class="nitem"><svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg> 已核实(经管理员确认或长时间无人报错)</span><span class="nitem"><svg class="ic" aria-hidden="true"><use href="#i-wait"/></svg> 待核实</span><span class="nitem"><svg class="ic" aria-hidden="true"><use href="#i-disputed"/></svg> 有争议</span><span class="nitem"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> 已下架</span></section>
+  <section class="notice"><b>公告</b>网站还在测试中，没做分类，目前优先收录无CP类。本站资料为网友共同整理，仅供参考。发现错误可点右上角菜单中的「纠错反馈」；补充译名、衍生、状态等信息请用「提交新书 / 补充」填同名书。列表标记：<span class="nitem"><svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg> 已核实(经管理员确认或长时间无人报错)</span><span class="nitem"><svg class="ic" aria-hidden="true"><use href="#i-wait"/></svg> 待核实</span><span class="nitem"><svg class="ic" aria-hidden="true"><use href="#i-disputed"/></svg> 有争议</span></section>
 
   <div class="bar">
     <input id="q" type="search" placeholder="搜索韩文书名或中文译名…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
@@ -403,7 +402,6 @@
     <div class="seg" id="view-seg">
       <button data-view="main" class="on">已核实</button>
       <button data-view="pending">待核实</button>
-      <button data-view="bin" style="display:none">回收站</button>
     </div>
   </div>
 
@@ -435,7 +433,7 @@ function linkSite(host){
   return h || '官网链接';
 }
 const STATUSES = ['连载','完结','停更','未知'];
-const VERIFY_ICON = {'已核实':'ok','待核实':'wait','已下架':'down'};
+const VERIFY_ICON = {'已核实':'ok','待核实':'wait'};
 
 let ALL = [];
 let view = 'main';
@@ -470,7 +468,7 @@ function card(b){
   const vIcon = VERIFY_ICON[b.verified];
   const verdict = `<span class="badge ${badgeClass(b.verified)}" data-tip="${esc(b.verified)}" aria-label="${esc(b.verified)}">${vIcon ? ic(vIcon) : esc(b.verified)}</span>`;
   const disputed = b.disputed ? `<span class="badge b-down" data-tip="有争议" aria-label="有争议">${ic('disputed')}</span>` : '';
-  const hideLinks = b.verified === '已核实' || b.verified === '已下架';
+  const hideLinks = b.verified === '已核实';
   const rawUrls = hideLinks ? [] : ((Array.isArray(b.urls) && b.urls.length) ? b.urls : (b.url ? [b.url] : []));
   const linkSeq = {};
   const linkItems = rawUrls.map(u=>{
@@ -547,7 +545,6 @@ function applyFilters(){
   return ALL.filter(b=>{
     if(view==='main' && b.verified!=='已核实') return false;
     if(view==='pending' && b.verified!=='待核实') return false;
-    if(view==='bin' && b.verified!=='已下架') return false;
     return matchQuery(b);
   });
 }
@@ -561,25 +558,17 @@ function render(){
   if (page < 1) page = 1;
   const start = (page - 1) * pageSize;
   $('list').innerHTML = list.slice(start, start + pageSize).map(card).join('') || '<div class="empty">没有匹配的记录</div>';
-  const cnt = { main: 0, pending: 0, bin: 0 };
+  const cnt = { main: 0, pending: 0 };
   ALL.forEach(b=>{
     if (b.verified === '已核实') cnt.main++;
     else if (b.verified === '待核实') cnt.pending++;
-    else if (b.verified === '已下架') cnt.bin++;
   });
   // 总数与各状态数量统一显示在标题下方；标签页只保留名称，宽度一致
   const subParts = [`共 ${ALL.length} 条`];
   if (cnt.main) subParts.push(`已核实 ${cnt.main}`);
   if (cnt.pending) subParts.push(`待核实 ${cnt.pending}`);
-  if (cnt.bin) subParts.push(`已下架 ${cnt.bin}`);
   if ($('q').value.trim() || $('f-platform').value || $('f-status').value) subParts.push(`当前 ${total} 条`);
   $('count').textContent = subParts.join(' · ');
-  [['main','已核实'],['pending','待核实'],['bin','回收站']].forEach(([v,label])=>{
-    const el = document.querySelector(`#view-seg button[data-view="${v}"]`);
-    if (!el) return;
-    el.textContent = label;
-    if (v === 'bin') el.style.display = cnt.bin ? '' : 'none'; // 回收站空的就不显示入口
-  });
   renderPager(total, totalPages);
   afterRenderRows();
 }
