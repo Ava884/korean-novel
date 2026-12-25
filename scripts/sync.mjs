@@ -325,6 +325,7 @@ export function syncBooks({
   for (const b of allBooks) for (const u of b.urls) knownUrls.add(key(u));
 
   const rejected = [];
+  const warnings = [];
   const accepted = [];
   const removed = new Set();
   const reviewStats = { approved: 0, rejected: 0 };
@@ -350,19 +351,17 @@ export function syncBooks({
     const tNorm = normalize(title);
     const existing = title ? titleIndex.get(tNorm) : null;
 
-    // 审核=不通过：即使链接留空或不在白名单，只要能匹配已有书名也应正常下架/移除
+    // 审核=不通过：只作废这一行投稿（新投稿不收录、同名补充不合并）。
+    // 唯一会删除书的情况：这本书正是由这一行提交创建的（id 为 s_<record_id>），整本移除；
+    // 由别的记录/基础书库创建的同名已有书一律不受影响。
     if (review === '不通过') {
       reviewStats.rejected++;
-      if (existing) {
-        if (existing.verified === '已核实' || existing.reverted_by_dispute) {
-          existing.verified = '已下架';
-          delete existing.reverted_by_dispute;
-        } else if (existing.verified === '待核实') {
-          removed.add(existing);
-          titleIndex.delete(tNorm);
-        }
+      const ownId = s.record_id ? 's_' + s.record_id : '';
+      if (existing && ownId && existing.id === ownId) {
+        removed.add(existing);
+        titleIndex.delete(tNorm);
       } else {
-        rejected.push({ reason: '审核不通过，未收录', title, rawUrl });
+        rejected.push({ reason: existing ? '审核不通过，仅作废此行（不影响同名已有书）' : '审核不通过，未收录', title, rawUrl });
       }
       continue;
     }
@@ -379,6 +378,10 @@ export function syncBooks({
 
     // 同名书：视为“补充链接/译名/别名”，合并进已有条目，不新建
     if (existing) {
+      if (urls.length === 0) {
+        // 没填链接或链接不在白名单：仍按同名补充合并，但日志里留一条警告方便排查
+        warnings.push({ reason: '未填写链接，疑似同名补充内容', title, rawUrl });
+      }
       // 审核=通过：立刻转已核实，不用等天数
       if (review === '通过') {
         reviewStats.approved++;
@@ -527,7 +530,7 @@ export function syncBooks({
     }
     b.feedbacks = notes;
 
-    const disputed = corrections >= CORRECTION_THRESHOLD && b.verified !== '已下架';
+    const disputed = corrections >= CORRECTION_THRESHOLD;
     b.disputed = disputed;
 
     if (disputed && b.verified === '已核实') {
@@ -561,12 +564,11 @@ export function syncBooks({
     b.updated_at = changed ? nowIso : init.updated_at;
   }
 
-  // 链接只用于核实「这本书是否真实存在」：已核实 / 已下架的书不再对外展示链接。
+  // 链接只用于核实「这本书是否真实存在」：已核实的书不再对外展示链接。
   // books.json 仍保留完整链接（管理员核对、争议回退时都要用），只有前端读取的 books.js 里清空。
-  const HIDDEN_LINK_STATES = new Set(['已核实', '已下架']);
-  const hiddenLinks = books.filter(b => HIDDEN_LINK_STATES.has(b.verified)).length;
+  const hiddenLinks = books.filter(b => b.verified === '已核实').length;
   const publicBooks = books.map(b => {
-    if (!HIDDEN_LINK_STATES.has(b.verified)) return b;
+    if (b.verified !== '已核实') return b;
     const { url: _u, urls: _us, ...rest } = b;
     return { ...rest, url: '', urls: [] };
   });
@@ -579,6 +581,7 @@ export function syncBooks({
       acceptedCount: accepted.length,
       removedCount: removed.size,
       rejected,
+      warnings,
       unmatchedFeedbacks,
       blankRows,
       reviewStats,
@@ -626,8 +629,9 @@ async function main() {
   writeFileSync('books.js', serializeBooksJs(publicBooks), 'utf8');
 
   console.log(`基础 ${stats.baseCount} 条，新增提交 ${stats.acceptedCount} 条，移除 ${stats.removedCount} 条，拒绝/忽略 ${stats.rejected.length} 条，空行跳过 ${stats.blankRows} 条（审核通过 ${stats.reviewStats.approved} / 不通过 ${stats.reviewStats.rejected}），有争议 ${stats.disputedCount} 条`);
-  console.log(`已核实/已下架 ${stats.hiddenLinks} 本的链接未写入 books.js（books.json 保留完整链接）`);
+  console.log(`已核实 ${stats.hiddenLinks} 本的链接未写入 books.js（books.json 保留完整链接）`);
   if (stats.rejected.length) console.log('拒绝明细:', JSON.stringify(stats.rejected, null, 2));
+  if (stats.warnings && stats.warnings.length) console.log('警告明细（未填写链接，疑似同名补充内容）:', JSON.stringify(stats.warnings, null, 2));
   if (stats.unmatchedFeedbacks.length) console.log('未匹配到书目的有效反馈:', JSON.stringify(stats.unmatchedFeedbacks, null, 2));
 }
 
