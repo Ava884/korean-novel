@@ -367,7 +367,8 @@ export function syncBooks({
       continue;
     }
 
-    if (!title || !rawUrl || urls.length === 0) {
+    // 新投稿必须有书名和命中白名单的链接；但“同名补充”允许链接留空，只补译名/衍生/状态等
+    if (!existing && (!title || !rawUrl || urls.length === 0)) {
       rejected.push({ reason: '书名缺失或链接不在白名单', title, rawUrl });
       continue;
     }
