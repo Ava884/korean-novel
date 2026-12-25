@@ -171,6 +171,12 @@
   details.rowcard[open] .srow{flex-wrap:wrap}
   /* 展开后原位去掉省略号，显示完整书名/译名 */
   details.rowcard[open] .srow .ko,details.rowcard[open] .srow .zh2{white-space:normal;overflow:visible}
+  /* 展开后：译名块占满整行，写满到最右再换行；不因右侧图标独占一列而留空 */
+  details.rowcard[open] .zhline{flex:1 1 100%;width:100%}
+  /* 桌面端展开时图标仍只对齐韩文名一行，中文名可写到整行最右 */
+  details.rowcard[open] > summary .rowend{position:absolute;top:12px;right:16px;margin-left:0}
+  details.rowcard[open] > summary .srow{padding-right:0}
+  details.rowcard[open] .srow .ko{padding-right:56px}
   .moretag{flex:none;font-size:11px;line-height:1.5;padding:0 5px;border-radius:999px;background:var(--tag-platform-bg);color:var(--muted);font-weight:600}
   .morebtn{display:inline-flex;align-items:center;justify-content:center;margin-left:4px;padding:0 7px;height:20px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--brand);font:inherit;font-size:12px;line-height:1;cursor:pointer;vertical-align:baseline}
   .morebtn:hover{background:var(--hover)}
