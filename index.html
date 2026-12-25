@@ -139,7 +139,8 @@
   .empty{background:var(--card);border-radius:var(--r);color:var(--muted);font-size:13px;padding:20px 16px}
   details.rowcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:-10px 0 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
   details.rowcard:first-child{margin-top:0}
-  details.rowcard[open]{z-index:2;border-color:var(--brand-fill);box-shadow:var(--shadow-open);animation:popIn .18s ease-out}
+  /* 展开只改边框/阴影/层级，不再做整卡通用弹动（popIn）：避免和内部行的 FLIP 位移叠在一起产生抖动 */
+  details.rowcard[open]{z-index:2;border-color:var(--brand-fill);box-shadow:var(--shadow-open)}
   details.rowcard[open] + details.rowcard[open]{margin-top:6px}
   details.rowcard:hover{border-color:var(--line-strong)}
   details.rowcard[open]:hover{border-color:var(--brand-fill)}
@@ -153,7 +154,7 @@
   #list.has-open details.rowcard:not([open]) .pbadge{background:var(--dim-tag-bg);color:var(--dim-tag-text)}
   #list.has-open details.rowcard:not([open]) .moretag{background:var(--dim-tag-bg);color:var(--dim-muted)}
   @keyframes popIn{from{transform:translateY(4px)}to{transform:none}}
-  @media (prefers-reduced-motion: reduce){details.rowcard[open],.menu-pop{animation:none}}
+  @media (prefers-reduced-motion: reduce){.menu-pop{animation:none}}
   /* 图钉：无边框裸图标（透明按钮，悬停只出淡底色）；占位仍 20×20 与状态徽章同一行高，
      并用 -4px 右外边距把按钮伸进右留白，让图钉墨迹的右缘也落在距卡片内侧 12px 处，与其它图标对齐 */
   .pinbtn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;margin-right:-4px;border:none;border-radius:5px;background:transparent;color:var(--muted);cursor:pointer;flex:none}
@@ -678,15 +679,91 @@ function syncDim(){
   if (!list) return;
   list.classList.toggle('has-open', !!list.querySelector('details.rowcard[open]'));
 }
+// —— 展开动画（FLIP）：收起时译名/标签在标题右侧，展开后各自掉到新的一行；
+//    用它们在收起时的位置 → 展开后的位置做 translate 补间 + 淡入，逐行错峰 40ms，详情最后淡入 ——
+const FLIP_EASE = 'cubic-bezier(.2,.7,.2,1)';
+function prefersReducedMotion(){
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function cancelRowAnims(d){
+  if (!d) return;
+  if (d._flipAnims) {
+    d._flipAnims.forEach(function(a){ try { a.cancel(); } catch(e){} });
+    d._flipAnims = null;
+  }
+}
+function captureRowRects(d){
+  // 位置都相对于卡片自身左上角记录：打开时别的卡片收起会导致整张卡片上移，用屏幕坐标会把“页面滚动”误算成行在动
+  const rect = function(el){ const r = el.getBoundingClientRect(); return { x: r.left, y: r.top }; };
+  const at = function(sel){ const el = d.querySelector(sel); return el ? rect(el) : null; };
+  return { open: d.open, card: rect(d), zhline: at('.srow > .zhline'), rowchips: at('.srow > .rowchips') };
+}
+function playOpenRows(d){
+  const from = d._flipFrom;
+  d._flipFrom = null;
+  if (!from || from.open || prefersReducedMotion()) return;
+  cancelRowAnims(d);
+  const anims = [];
+  const steps = [
+    { sel: '.srow > .zhline',  prev: from.zhline,  delay: 0 },   // 译名：从标题右侧 → 第二行
+    { sel: '.srow > .rowchips', prev: from.rowchips, delay: 40 }  // 标签：从第一行右侧 → 第三行
+  ];
+  steps.forEach(function(s){
+    const el = d.querySelector(s.sel);
+    if (!el || !s.prev) return;
+    const to = el.getBoundingClientRect();
+    if (!to.width && !to.height) return;
+    const cur = d.getBoundingClientRect();
+    const dx = (s.prev.x - from.card.x) - (to.left - cur.left);
+    const dy = (s.prev.y - from.card.y) - (to.top - cur.top);
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return; // 行在卡片内的位置没变（如窄屏本来就是竖排）就不做位移
+    anims.push(el.animate(
+      [
+        { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 0 },
+        { transform: 'none', opacity: 1 }
+      ],
+      { duration: 260, delay: s.delay, easing: FLIP_EASE, fill: 'backwards' }
+    ));
+  });
+  // 详情区：整块上移查看更多 + 淡入；里面每个字段行（衍生/链接/纠错/暂无更多信息）再逐条错峰 30ms 上浮淡入，
+  // 这样「衍生」和「暂无更多信息」都有新内容展开出来的感觉，而不是原本就在原位
+  const detail = d.querySelector('.detail');
+  if (detail && detail.getClientRects().length) {
+    anims.push(detail.animate(
+      [
+        { transform: 'translateY(-10px)', opacity: 0 },
+        { transform: 'none', opacity: 1 }
+      ],
+      { duration: 220, delay: 80, easing: FLIP_EASE, fill: 'backwards' }
+    ));
+    const rows = detail.querySelectorAll(':scope > .field, :scope > .fbfields > .fbrow, :scope > .dnone');
+    Array.prototype.forEach.call(rows, function(row, i){
+      anims.push(row.animate(
+        [
+          { transform: 'translateY(-6px)', opacity: 0 },
+          { transform: 'none', opacity: 1 }
+        ],
+        { duration: 170, delay: 100 + i * 30, easing: FLIP_EASE, fill: 'backwards' }
+      ));
+    });
+  }
+  d._flipAnims = anims;
+}
 function handleUserToggle(d){
   const id = d.getAttribute('data-id');
   if (d.open) {
     openId = id;
     allRows().forEach(function(o){
-      if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) o.open = false;
+      if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) {
+        cancelRowAnims(o);
+        o.open = false;
+      }
     });
+    playOpenRows(d);
   } else {
     if (openId === id) openId = null;
+    cancelRowAnims(d);
+    d._flipFrom = null;
   }
   syncDim();
 }
@@ -763,6 +840,9 @@ $('pager').addEventListener('focusout', e=>{
   }
 });
 function onRowClick(e){
+  // 先记下收起状态下的位置（此刻浏览器还没执行 <details> 的默认展开），供展开 FLIP 动画用
+  const hitRow = e.target.closest('details.rowcard');
+  if (hitRow && !hitRow.open) hitRow._flipFrom = captureRowRects(hitRow);
   const mb = e.target.closest('.morebtn');
   if (mb) {
     e.preventDefault();
@@ -820,7 +900,7 @@ document.addEventListener('click', e=>{
   let changed = false;
   allRows().forEach(function(d){
     const id = d.getAttribute('data-id');
-    if (d.open && !pinnedIds[id]) { d.open = false; changed = true; if (openId === id) openId = null; }
+    if (d.open && !pinnedIds[id]) { cancelRowAnims(d); d._flipFrom = null; d.open = false; changed = true; if (openId === id) openId = null; }
   });
   if (changed) syncDim();
 });
