@@ -196,10 +196,12 @@
       "RidiBooks"
     ],
     "status": "完结",
-    "derivatives": [],
+    "derivatives": [
+      "韩版电子书"
+    ],
     "url": null,
     "verified": "已核实",
-    "updated_at": "2026-12-21",
+    "updated_at": "2026-12-25T14:31:36.128Z",
     "urls": [],
     "disputed": false,
     "feedbacks": []
@@ -248,12 +250,11 @@
     ],
     "status": "完结",
     "derivatives": [
-      "韩版实体书",
-      "有声书"
+      "韩版电子书"
     ],
     "url": null,
     "verified": "已核实",
-    "updated_at": "2026-12-21",
+    "updated_at": "2026-12-25T14:31:36.128Z",
     "urls": [],
     "disputed": false,
     "feedbacks": []
