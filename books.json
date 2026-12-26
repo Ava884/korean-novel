@@ -10,10 +10,12 @@
     "derivatives": [
       "漫画"
     ],
-    "url": null,
+    "url": "https://page.kakao.com/content/65171279",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://page.kakao.com/content/65171279"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -22,20 +24,23 @@
     "title_ko": "데뷔 못 하면 죽는 병 걸림",
     "title_zh": "不出道就完蛋了",
     "platforms": [
-      "KakaoPage"
+      "KakaoPage",
+      "RidiBooks"
     ],
     "status": "完结",
     "derivatives": [
       "漫画",
       "韩版实体书",
       "台版电子书",
-      "台版实体书"
+      "台版实体书",
+      "韩版电子书"
     ],
-    "url": "https://link-page.kakao.com/open/content?utm_source=sh_clip&series_id=71435527",
+    "url": "https://page.kakao.com/content/56325530",
     "verified": "已核实",
     "updated_at": "2026-12-24T11:07:27.820Z",
     "urls": [
-      "https://link-page.kakao.com/open/content?utm_source=sh_clip&series_id=71435527"
+      "https://page.kakao.com/content/56325530",
+      "https://ridibooks.com/books/2057280252"
     ],
     "disputed": false,
     "feedbacks": [],
@@ -52,10 +57,12 @@
     ],
     "status": "连载",
     "derivatives": [],
-    "url": null,
+    "url": "https://page.kakao.com/content/69299983",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://page.kakao.com/content/69299983"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -64,14 +71,22 @@
     "title_ko": "상냥한 아이돌 리더가 되기 위한 조건",
     "title_zh": "成为温柔偶像队长的条件",
     "platforms": [
-      "RidiBooks"
+      "RidiBooks",
+      "KakaoPage",
+      "NaverSeries"
     ],
     "status": "完结",
-    "derivatives": [],
-    "url": null,
+    "derivatives": [
+      "韩版电子书"
+    ],
+    "url": "https://ridibooks.com/books/2065142497",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://ridibooks.com/books/2065142497",
+      "https://page.kakao.com/content/63443968",
+      "https://series.naver.com/novel/detail.series?productNo=13538636"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -81,17 +96,20 @@
     "title_zh": "名校EX级配角重演",
     "platforms": [
       "KakaoPage",
-      "RidiBooks"
+      "RidiBooks",
+      "NaverSeries"
     ],
     "status": "连载",
     "derivatives": [
       "韩版电子书"
     ],
-    "url": "https://ridibooks.com/library/books/7731287/",
+    "url": "https://page.kakao.com/content/54399895",
     "verified": "已核实",
     "updated_at": "2026-12-24T11:07:27.820Z",
     "urls": [
-      "https://ridibooks.com/library/books/7731287/"
+      "https://page.kakao.com/content/54399895",
+      "https://ridibooks.com/books/1377070427",
+      "https://series.naver.com/novel/detail.series?productNo=4844784"
     ],
     "disputed": false,
     "feedbacks": [],
@@ -110,10 +128,12 @@
     "derivatives": [
       "漫画"
     ],
-    "url": null,
+    "url": "https://series.naver.com/novel/detail.series?productNo=10373134",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://series.naver.com/novel/detail.series?productNo=10373134"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -123,14 +143,19 @@
     "title_zh": "邪神大人，饭菜准备好了",
     "platforms": [
       "KakaoPage",
-      "RidiBooks"
+      "RidiBooks",
+      "NaverSeries"
     ],
     "status": "完结",
     "derivatives": [],
-    "url": null,
+    "url": "https://page.kakao.com/content/67533478",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://page.kakao.com/content/67533478",
+      "https://ridibooks.com/books/3302061761",
+      "https://series.naver.com/novel/detail.series?productNo=15162595"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -147,11 +172,12 @@
       "漫画",
       "韩版电子书"
     ],
-    "url": "https://ridibooks.com/library/books/7543057/",
+    "url": "https://page.kakao.com/content/68374719",
     "verified": "已核实",
     "updated_at": "2026-12-24T11:07:27.820Z",
     "urls": [
-      "https://ridibooks.com/library/books/7543057/"
+      "https://page.kakao.com/content/68374719",
+      "https://ridibooks.com/books/2008055409"
     ],
     "disputed": false,
     "feedbacks": []
@@ -165,10 +191,12 @@
     ],
     "status": "完结",
     "derivatives": [],
-    "url": null,
+    "url": "https://ridibooks.com/books/6224000001",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://ridibooks.com/books/6224000001"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -181,10 +209,12 @@
     ],
     "status": "连载",
     "derivatives": [],
-    "url": null,
+    "url": "https://ridibooks.com/books/6028000267",
     "verified": "已核实",
     "updated_at": "2026-12-24T07:03:09.397Z",
-    "urls": [],
+    "urls": [
+      "https://ridibooks.com/books/6028000267"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -193,16 +223,20 @@
     "title_ko": "공포소설 속 조연은 사람으로 살고 싶다",
     "title_zh": "恐怖小说里的配角想作为人活下去",
     "platforms": [
-      "RidiBooks"
+      "RidiBooks",
+      "NaverSeries"
     ],
     "status": "完结",
     "derivatives": [
       "韩版电子书"
     ],
-    "url": null,
+    "url": "https://ridibooks.com/books/2655001154",
     "verified": "已核实",
     "updated_at": "2026-12-25T14:31:36.128Z",
-    "urls": [],
+    "urls": [
+      "https://ridibooks.com/books/2655001154",
+      "https://series.naver.com/novel/detail.series?productNo=14753519"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -217,10 +251,12 @@
     "derivatives": [
       "漫画"
     ],
-    "url": null,
+    "url": "https://ridibooks.com/books/5211000001",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://ridibooks.com/books/5211000001"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -233,10 +269,12 @@
     ],
     "status": "连载",
     "derivatives": [],
-    "url": null,
+    "url": "https://ridibooks.com/books/6188000001",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://ridibooks.com/books/6188000001"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -246,16 +284,22 @@
     "title_zh": "你们被辩护了",
     "platforms": [
       "KakaoPage",
-      "RidiBooks"
+      "RidiBooks",
+      "NaverSeries"
     ],
     "status": "完结",
     "derivatives": [
-      "韩版电子书"
+      "韩版电子书",
+      "漫画"
     ],
-    "url": null,
+    "url": "https://page.kakao.com/content/53742689",
     "verified": "已核实",
     "updated_at": "2026-12-25T14:31:36.128Z",
-    "urls": [],
+    "urls": [
+      "https://page.kakao.com/content/53742689",
+      "https://ridibooks.com/books/2155022129",
+      "https://series.naver.com/novel/detail.series?productNo=12126901"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -267,11 +311,15 @@
       "KakaoPage"
     ],
     "status": "连载",
-    "derivatives": [],
-    "url": null,
+    "derivatives": [
+      "漫画"
+    ],
+    "url": "https://page.kakao.com/content/61847828",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://page.kakao.com/content/61847828"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -284,10 +332,12 @@
     ],
     "status": "连载",
     "derivatives": [],
-    "url": null,
+    "url": "https://page.kakao.com/content/61822085",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://page.kakao.com/content/61822085"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -300,10 +350,12 @@
     ],
     "status": "连载",
     "derivatives": [],
-    "url": null,
+    "url": "https://page.kakao.com/content/70763834",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://page.kakao.com/content/70763834"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -316,10 +368,12 @@
     ],
     "status": "连载",
     "derivatives": [],
-    "url": null,
+    "url": "https://page.kakao.com/content/69863606",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://page.kakao.com/content/69863606"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -332,10 +386,12 @@
     ],
     "status": "连载",
     "derivatives": [],
-    "url": null,
+    "url": "https://page.kakao.com/content/66860937",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://page.kakao.com/content/66860937"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -348,26 +404,30 @@
     ],
     "status": "连载",
     "derivatives": [],
-    "url": null,
+    "url": "https://ridibooks.com/books/1534176117",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://ridibooks.com/books/1534176117"
+    ],
     "disputed": false,
     "feedbacks": []
   },
   {
     "id": "b021",
-    "title_ko": "귀신을 본다구요? 당장 입사합니다",
+    "title_ko": "귀신을 본다고요? 당장 입사합시다",
     "title_zh": "能看见鬼？那就立刻入职",
     "platforms": [
       "RidiBooks"
     ],
     "status": "连载",
     "derivatives": [],
-    "url": null,
+    "url": "https://ridibooks.com/books/6316000001",
     "verified": "已核实",
     "updated_at": "2026-12-21",
-    "urls": [],
+    "urls": [
+      "https://ridibooks.com/books/6316000001"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -376,14 +436,20 @@
     "title_ko": "대동요지도: 구원을 좇는 소년들",
     "title_zh": "大东舆地图：追寻救赎的少年们",
     "platforms": [
-      "RidiBooks"
+      "RidiBooks",
+      "NaverSeries"
     ],
     "status": "完结",
-    "derivatives": [],
-    "url": null,
+    "derivatives": [
+      "韩版电子书"
+    ],
+    "url": "https://ridibooks.com/books/4186011538",
     "verified": "已核实",
     "updated_at": "2026-12-26T12:45:19.108300Z",
-    "urls": [],
+    "urls": [
+      "https://ridibooks.com/books/4186011538",
+      "https://series.naver.com/novel/detail.series?productNo=12251164"
+    ],
     "disputed": false,
     "feedbacks": []
   },
@@ -396,10 +462,12 @@
       "KakaoPage"
     ],
     "status": "连载",
-    "derivatives": [],
-    "url": "https://page.kakao.com/content/57668776/",
+    "derivatives": [
+      "漫画"
+    ],
+    "url": "https://page.kakao.com/content/57668776",
     "urls": [
-      "https://page.kakao.com/content/57668776/"
+      "https://page.kakao.com/content/57668776"
     ],
     "verified": "已核实",
     "disputed": false,
@@ -415,7 +483,9 @@
       "就算是文科生，到異世界也不必感到抱歉"
     ],
     "platforms": [
-      "RidiBooks"
+      "RidiBooks",
+      "KakaoPage",
+      "NaverSeries"
     ],
     "status": "完结",
     "derivatives": [
@@ -423,10 +493,11 @@
       "有声书",
       "台版实体书"
     ],
-    "url": "https://ridibooks.com/books/2378009513?_rdt_sid=BookDetailHomeAuthorProfile&_rdt_idx=2",
+    "url": "https://ridibooks.com/books/2378009513",
     "urls": [
-      "https://ridibooks.com/books/2378009513?_rdt_sid=BookDetailHomeAuthorProfile&_rdt_idx=2",
-      "https://ridibooks.com/books/2378083834?_rdt_sid=library_detail&_rdt_idx=0"
+      "https://ridibooks.com/books/2378009513",
+      "https://page.kakao.com/content/54377221",
+      "https://series.naver.com/novel/detail.series?productNo=4831193"
     ],
     "verified": "已核实",
     "disputed": false,
@@ -436,7 +507,7 @@
   },
   {
     "id": "s_reczz28oxd3tJCCp",
-    "title_ko": "우리 호텔 정상영업합니다",
+    "title_ko": "우리 호텔 정상 영업합니다",
     "title_zh": "我们酒店正在营业中",
     "title_zh_aliases": [],
     "platforms": [
@@ -444,9 +515,9 @@
     ],
     "status": "连载",
     "derivatives": [],
-    "url": "https://page.kakao.com/content/68049147/?tab_type=product",
+    "url": "https://page.kakao.com/content/68049147",
     "urls": [
-      "https://page.kakao.com/content/68049147/?tab_type=product"
+      "https://page.kakao.com/content/68049147"
     ],
     "verified": "已核实",
     "disputed": false,
@@ -464,9 +535,9 @@
     ],
     "status": "连载",
     "derivatives": [],
-    "url": "https://link.ridi.com/4x39ru0",
+    "url": "https://ridibooks.com/books/2107160618",
     "urls": [
-      "https://link.ridi.com/4x39ru0"
+      "https://ridibooks.com/books/2107160618"
     ],
     "verified": "已核实",
     "disputed": false,
@@ -484,9 +555,9 @@
     ],
     "status": "连载",
     "derivatives": [],
-    "url": "https://link.ridi.com/1c89jca",
+    "url": "https://ridibooks.com/books/5990000001",
     "urls": [
-      "https://link.ridi.com/1c89jca"
+      "https://ridibooks.com/books/5990000001"
     ],
     "verified": "已核实",
     "disputed": false,
@@ -501,13 +572,16 @@
     "title_zh_aliases": [],
     "platforms": [
       "KakaoPage",
-      "RidiBooks"
+      "RidiBooks",
+      "NaverSeries"
     ],
     "status": "停更",
     "derivatives": [],
-    "url": "https://link.ridi.com/d81teez",
+    "url": "https://page.kakao.com/content/63014315",
     "urls": [
-      "https://link.ridi.com/d81teez"
+      "https://page.kakao.com/content/63014315",
+      "https://ridibooks.com/books/425378369",
+      "https://series.naver.com/novel/detail.series?productNo=10432000"
     ],
     "verified": "已核实",
     "disputed": false,
@@ -521,13 +595,20 @@
     "title_zh": "半月堂的奇妙故事",
     "title_zh_aliases": [],
     "platforms": [
-      "RidiBooks"
+      "RidiBooks",
+      "KakaoPage",
+      "NaverSeries"
     ],
     "status": "完结",
-    "derivatives": [],
-    "url": "https://link.ridi.com/hhn97vp",
+    "derivatives": [
+      "漫画",
+      "韩版电子书"
+    ],
+    "url": "https://ridibooks.com/books/4621000474",
     "urls": [
-      "https://link.ridi.com/hhn97vp"
+      "https://ridibooks.com/books/4621000474",
+      "https://page.kakao.com/content/59223250",
+      "https://series.naver.com/novel/detail.series?productNo=8777721"
     ],
     "verified": "已核实",
     "disputed": false,
@@ -541,13 +622,20 @@
     "title_zh": "镇魂记",
     "title_zh_aliases": [],
     "platforms": [
-      "RidiBooks"
+      "RidiBooks",
+      "KakaoPage",
+      "NaverSeries"
     ],
     "status": "完结",
-    "derivatives": [],
-    "url": "https://link.ridi.com/53m96ib",
+    "derivatives": [
+      "漫画",
+      "韩版电子书"
+    ],
+    "url": "https://ridibooks.com/books/4621000226",
     "urls": [
-      "https://link.ridi.com/53m96ib"
+      "https://ridibooks.com/books/4621000226",
+      "https://page.kakao.com/content/55337919",
+      "https://series.naver.com/novel/detail.series?productNo=6332642"
     ],
     "verified": "已核实",
     "disputed": false,
