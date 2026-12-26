@@ -45,11 +45,14 @@ async function fetchText(url, extraHeaders = {}, timeoutMs = FETCH_TIMEOUT_MS) {
         redirect: 'follow',
         signal: AbortSignal.timeout(timeoutMs),
       });
-      if (res.status === 403 || res.status === 429 || res.status >= 500) {
-        throw new Error(`HTTP ${res.status}`);
+      if (res.status === 403) {
+        throw new Error('HTTP 403 (禁止访问/人机验证，不重试)');
       }
       if (res.status === 404) {
         throw new Error(`HTTP 404 (永久失效，不重试)`);
+      }
+      if (res.status === 429 || res.status >= 500) {
+        throw new Error(`HTTP ${res.status}`);
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.text();
@@ -63,8 +66,9 @@ async function fetchText(url, extraHeaders = {}, timeoutMs = FETCH_TIMEOUT_MS) {
   throw lastErr || new Error('请求失败');
 }
 
-// 从 URL 列表中识别三平台链接，按优先级排序：
-// 优先用户标注的 platforms 顺序，其后按 RidiBooks -> KakaoPage -> NaverSeries 补齐
+// 从 URL 列表中识别三平台链接，按优先级排序。
+// 实测卡考与 Naver 在 GitHub Actions 直连畅通，且结论与 Ridi 交叉验证一致；
+// Ridi 网页有 Cloudflare 浏览器指纹挑战，因此优先查卡考/Naver，仅在 Ridi 独占或前两源失败时查 Ridi。
 export function extractSourceLinks(book) {
   const raw = [];
   if (Array.isArray(book.urls)) raw.push(...book.urls);
@@ -92,13 +96,7 @@ export function extractSourceLinks(book) {
     }
   }
 
-  const order = [];
-  for (const p of (book.platforms || [])) {
-    if (['RidiBooks', 'KakaoPage', 'NaverSeries'].includes(p) && !order.includes(p)) order.push(p);
-  }
-  for (const p of ['RidiBooks', 'KakaoPage', 'NaverSeries']) {
-    if (!order.includes(p)) order.push(p);
-  }
+  const order = ['KakaoPage', 'NaverSeries', 'RidiBooks'];
   return order.flatMap(p => found[p]);
 }
 
@@ -189,6 +187,48 @@ export function parseRidi(html, id) {
     officialHiatus,
     hasFixedSchedule,
     scheduleLabel: scheduleText || '(无)',
+    lastMs: parseDateKST(lastDateStr),
+    lastDateStr,
+  };
+}
+
+// ---------------- Ridi Markdown（经 r.jina.ai 公共阅读器读取，避开 Cloudflare 指纹挑战） ----------------
+export function parseRidiMarkdown(md, id) {
+  if (!md || !md.includes('Markdown Content:')) throw new Error('Ridi Markdown 内容无效');
+  const kwPos = md.indexOf('## 이 작품의 키워드');
+  const header = kwPos > 0 ? md.slice(0, kwPos) : md.slice(0, 8000);
+  const kwSection = kwPos > 0 ? md.slice(kwPos, kwPos + 900) : '';
+
+  // 关键词标签在 Markdown 里无空格，形如 #연재완결 / #연재중 / #휴재
+  let isCompleted = null;
+  if (kwSection.includes('#연재완결') || kwSection.includes('# 연재완결')) isCompleted = true;
+  else if (kwSection.includes('#연재중') || kwSection.includes('# 연재중')) isCompleted = false;
+  if (isCompleted === null) throw new Error('Ridi Markdown 未识别到官方连载/完结关键词');
+
+  const officialHiatus = kwSection.includes('#휴재') || kwSection.includes('# 휴재');
+
+  // 周期行：头部区域独立成行的 매주 ... / 매일 ...
+  let scheduleLabel = '';
+  const sm = header.match(/^\s*\*?\s*(매주[^\n]+)$/m) || header.match(/^\s*\*?\s*(매일[^\n]*)$/m);
+  if (sm) scheduleLabel = sm[1].trim();
+  const hasFixedSchedule = Boolean(
+    scheduleLabel &&
+    !/비정기|불규칙/.test(scheduleLabel) &&
+    (/매일/.test(scheduleLabel) || /[월화수목금토일]/.test(scheduleLabel))
+  );
+
+  // 日期行：形如 "2026.12.25 업데이트"
+  let lastDateStr = '';
+  const dm = header.match(/(\d{4}\.\d{2}\.\d{2})\s*업데이트/);
+  if (dm) lastDateStr = dm[1];
+
+  return {
+    platform: 'RidiBooks',
+    id: String(id),
+    isCompleted,
+    officialHiatus,
+    hasFixedSchedule,
+    scheduleLabel: scheduleLabel || '(无)',
     lastMs: parseDateKST(lastDateStr),
     lastDateStr,
   };
@@ -318,8 +358,21 @@ export function decideStatus(parsed, nowMs = Date.now()) {
 
 async function fetchOneSource(src) {
   if (src.platform === 'RidiBooks') {
-    const html = await fetchText(src.url);
-    return parseRidi(html, src.id);
+    // 先尝试直连（若环境未被 Cloudflare 指纹拦截则最快，403 不会重试直接抛出）；
+    // 失败后走 r.jina.ai 公共阅读器读取 Markdown 兜底（浏览器渲染，无需密钥）。
+    try {
+      const html = await fetchText(src.url, {}, 20000);
+      return parseRidi(html, src.id);
+    } catch (directErr) {
+      const jinaUrl = `https://r.jina.ai/${src.url}`;
+      const md = await fetchText(jinaUrl, { Accept: 'text/plain, */*' }, 60000);
+      if (!md.includes('Markdown Content:') || !md.includes('## 이 작품의 키워드')) {
+        throw new Error(`Ridi 直连失败且 jina 返回异常（直连错误: ${String(directErr && directErr.message || directErr).slice(0, 50)}）`);
+      }
+      const parsed = parseRidiMarkdown(md, src.id);
+      parsed.viaJina = true;
+      return parsed;
+    }
   }
   if (src.platform === 'KakaoPage') {
     const url = `https://bff-page.kakao.com/api/gateway/api/v1/content/overview?series_id=${encodeURIComponent(src.id)}`;
@@ -348,7 +401,7 @@ async function evaluateBook(book, nowMs) {
           oldStatus: book.status,
           newStatus: decision.status,
           reason: decision.reason,
-          platform: src.platform,
+          platform: parsed.viaJina ? src.platform + '+jina' : src.platform,
           url: src.url,
           lastDate: parsed.lastDateStr || (parsed.isCompleted ? '(完结无需日期)' : ''),
           schedule: parsed.scheduleLabel,
