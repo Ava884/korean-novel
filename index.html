@@ -375,6 +375,45 @@
     details.rowcard[open] .srow .ko{padding-right:54px}
     details.rowcard[open].has-disputed .srow .ko{padding-right:80px}
   }
+
+  /* ===== 选项1试验：纯 CSS 展开入场（桌面/手机同一套；删掉了 JS FLIP） ===== */
+  @keyframes rcIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  @keyframes rcDetailIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+  details.rowcard.opening[open] .srow > .zhline{animation:rcIn .26s cubic-bezier(.2,.7,.2,1) 0ms both}
+  details.rowcard.opening[open] .srow > .rowchips{animation:rcIn .26s cubic-bezier(.2,.7,.2,1) 40ms both}
+  details.rowcard.opening[open] .detail{animation:rcDetailIn .22s cubic-bezier(.2,.7,.2,1) 80ms both}
+  details.rowcard.opening[open] .detail > .field,
+  details.rowcard.opening[open] .detail > .fbfields > .fbrow,
+  details.rowcard.opening[open] .detail > .dnone{animation:rcIn .17s cubic-bezier(.2,.7,.2,1) 100ms both}
+  details.rowcard.opening[open] .detail > .field:nth-child(2),
+  details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(2){animation-delay:130ms}
+  details.rowcard.opening[open] .detail > .field:nth-child(3),
+  details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(3){animation-delay:160ms}
+  details.rowcard.opening[open] .detail > .field:nth-child(4),
+  details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(4){animation-delay:190ms}
+  details.rowcard.opening[open] .detail > .field:nth-child(5),
+  details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(5){animation-delay:220ms}
+  details.rowcard.opening[open] .detail > .field:nth-child(6),
+  details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(6){animation-delay:250ms}
+  /* 原生 details 高度过渡：只在支持 interpolate-size + ::details-content 的浏览器（Chrome/Edge 129+）生效；
+     其它浏览器高度瞬间展开，但上面的文字逐条入场动画照常播放 */
+  @supports (interpolate-size: allow-keywords) and selector(::details-content){
+    :root{interpolate-size:allow-keywords}
+    details.rowcard::details-content{
+      height:0;overflow:clip;
+      transition:height .24s cubic-bezier(.2,.7,.2,1),content-visibility .24s allow-discrete;
+    }
+    details.rowcard[open]::details-content{height:auto}
+  }
+  @media (prefers-reduced-motion:reduce){
+    details.rowcard.opening[open] .srow > .zhline,
+    details.rowcard.opening[open] .srow > .rowchips,
+    details.rowcard.opening[open] .detail,
+    details.rowcard.opening[open] .detail > .field,
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow,
+    details.rowcard.opening[open] .detail > .dnone{animation:none}
+    details.rowcard::details-content{transition:none}
+  }
 </style>
 <!-- 数据脚本用 defer 与页面并行下载；固定地址，配合 Pages 的 10 分钟缓存 -->
 <script src="books.js" defer></script>
@@ -679,91 +718,31 @@ function syncDim(){
   if (!list) return;
   list.classList.toggle('has-open', !!list.querySelector('details.rowcard[open]'));
 }
-// —— 展开动画（FLIP）：收起时译名/标签在标题右侧，展开后各自掉到新的一行；
-//    用它们在收起时的位置 → 展开后的位置做 translate 补间 + 淡入，逐行错峰 40ms，详情最后淡入 ——
-const FLIP_EASE = 'cubic-bezier(.2,.7,.2,1)';
-function prefersReducedMotion(){
-  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-}
-function cancelRowAnims(d){
-  if (!d) return;
-  if (d._flipAnims) {
-    d._flipAnims.forEach(function(a){ try { a.cancel(); } catch(e){} });
-    d._flipAnims = null;
-  }
-}
-function captureRowRects(d){
-  // 位置都相对于卡片自身左上角记录：打开时别的卡片收起会导致整张卡片上移，用屏幕坐标会把“页面滚动”误算成行在动
-  const rect = function(el){ const r = el.getBoundingClientRect(); return { x: r.left, y: r.top }; };
-  const at = function(sel){ const el = d.querySelector(sel); return el ? rect(el) : null; };
-  return { open: d.open, card: rect(d), zhline: at('.srow > .zhline'), rowchips: at('.srow > .rowchips') };
-}
-function playOpenRows(d){
-  const from = d._flipFrom;
-  d._flipFrom = null;
-  if (!from || from.open || prefersReducedMotion()) return;
-  cancelRowAnims(d);
-  const anims = [];
-  const steps = [
-    { sel: '.srow > .zhline',  prev: from.zhline,  delay: 0 },   // 译名：从标题右侧 → 第二行
-    { sel: '.srow > .rowchips', prev: from.rowchips, delay: 40 }  // 标签：从第一行右侧 → 第三行
-  ];
-  steps.forEach(function(s){
-    const el = d.querySelector(s.sel);
-    if (!el || !s.prev) return;
-    const to = el.getBoundingClientRect();
-    if (!to.width && !to.height) return;
-    const cur = d.getBoundingClientRect();
-    const dx = (s.prev.x - from.card.x) - (to.left - cur.left);
-    const dy = (s.prev.y - from.card.y) - (to.top - cur.top);
-    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return; // 行在卡片内的位置没变（如窄屏本来就是竖排）就不做位移
-    anims.push(el.animate(
-      [
-        { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 0 },
-        { transform: 'none', opacity: 1 }
-      ],
-      { duration: 260, delay: s.delay, easing: FLIP_EASE, fill: 'backwards' }
-    ));
-  });
-  // 详情区：整块上移查看更多 + 淡入；里面每个字段行（衍生/链接/纠错/暂无更多信息）再逐条错峰 30ms 上浮淡入，
-  // 这样「衍生」和「暂无更多信息」都有新内容展开出来的感觉，而不是原本就在原位
-  const detail = d.querySelector('.detail');
-  if (detail && detail.getClientRects().length) {
-    anims.push(detail.animate(
-      [
-        { transform: 'translateY(-10px)', opacity: 0 },
-        { transform: 'none', opacity: 1 }
-      ],
-      { duration: 220, delay: 80, easing: FLIP_EASE, fill: 'backwards' }
-    ));
-    const rows = detail.querySelectorAll(':scope > .field, :scope > .fbfields > .fbrow, :scope > .dnone');
-    Array.prototype.forEach.call(rows, function(row, i){
-      anims.push(row.animate(
-        [
-          { transform: 'translateY(-6px)', opacity: 0 },
-          { transform: 'none', opacity: 1 }
-        ],
-        { duration: 170, delay: 100 + i * 30, easing: FLIP_EASE, fill: 'backwards' }
-      ));
-    });
-  }
-  d._flipAnims = anims;
-}
+// —— 展开入场：纯 CSS 动画（详情见上方 CSS 的 details.rowcard.opening[open] 规则）——
+// JS 只在“用户展开”时给当前卡加 .opening 触发动画，约 0.7s 后移除；
+// 页面初次渲染、钉住恢复、搜索/筛选重渲染都不会重播；窄屏和桌面走完全同一套。
+const _openAnimTimers = new WeakMap();
 function handleUserToggle(d){
   const id = d.getAttribute('data-id');
   if (d.open) {
     openId = id;
     allRows().forEach(function(o){
-      if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) {
-        cancelRowAnims(o);
-        o.open = false;
-      }
+      if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) o.open = false;
     });
-    playOpenRows(d);
+    // 只有“这一下真的把卡片从收起变成展开”才播动画；已展开时点图钉（钉住/取消钉住）不重播
+    if (d._justOpened) {
+      d._justOpened = false;
+      clearTimeout(_openAnimTimers.get(d));
+      d.classList.remove('opening');
+      void d.offsetWidth; // 强制重排：收起后马上再点也能重新播放
+      d.classList.add('opening');
+      _openAnimTimers.set(d, setTimeout(function(){ d.classList.remove('opening'); }, 700));
+    }
   } else {
+    d._justOpened = false;
     if (openId === id) openId = null;
-    cancelRowAnims(d);
-    d._flipFrom = null;
+    clearTimeout(_openAnimTimers.get(d));
+    d.classList.remove('opening');
   }
   syncDim();
 }
@@ -840,9 +819,9 @@ $('pager').addEventListener('focusout', e=>{
   }
 });
 function onRowClick(e){
-  // 先记下收起状态下的位置（此刻浏览器还没执行 <details> 的默认展开），供展开 FLIP 动画用
+  // 记下“点之前是否收起”：只有收起→展开才播入场动画（点已展开卡片的图钉不会重播）
   const hitRow = e.target.closest('details.rowcard');
-  if (hitRow && !hitRow.open) hitRow._flipFrom = captureRowRects(hitRow);
+  if (hitRow && !hitRow.open) hitRow._justOpened = true;
   const mb = e.target.closest('.morebtn');
   if (mb) {
     e.preventDefault();
@@ -900,7 +879,7 @@ document.addEventListener('click', e=>{
   let changed = false;
   allRows().forEach(function(d){
     const id = d.getAttribute('data-id');
-    if (d.open && !pinnedIds[id]) { cancelRowAnims(d); d._flipFrom = null; d.open = false; changed = true; if (openId === id) openId = null; }
+    if (d.open && !pinnedIds[id]) { clearTimeout(_openAnimTimers.get(d)); d.classList.remove('opening'); d.open = false; changed = true; if (openId === id) openId = null; }
   });
   if (changed) syncDim();
 });
