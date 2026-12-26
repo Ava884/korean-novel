@@ -1,0 +1,55 @@
+name: Update Book Status
+
+on:
+  schedule:
+    # 每天一次：UTC 21:10 = 韩国时间 06:10 / 北京时间 05:10（当天连载更新基本都已入库）
+    # 避开现有 sync.yml 的每 3 小时 :40 排期（与前后同步任务均错开 30 分钟以上）
+    # GitHub 定时任务可能延迟触发，属正常现象；需要立即生效请手动 Run workflow
+    - cron: '10 21 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '只预览检测结果，不写入也不提交文件'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+# 避免手动触发和定时任务同时跑同一个任务
+concurrency:
+  group: update-book-status
+  cancel-in-progress: false
+
+jobs:
+  update-status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 检查并更新连载状态
+        env:
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node scripts/update_status.mjs
+
+      - name: 提交更新
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add books.json books.js
+          if git diff --cached --quiet; then
+            echo "无变化，跳过提交"
+          else
+            git commit -m "status: 自动更新连载/完结/停更状态"
+            git pull --rebase
+            git push
+          fi
