@@ -376,29 +376,30 @@
     details.rowcard[open].has-disputed .srow .ko{padding-right:80px}
   }
 
-  /* ===== 选项1试验：纯 CSS 展开入场（桌面/手机同一套；删掉了 JS FLIP） ===== */
+  /* ===== 展开入场动画：只在桌面端（≥641px）启用 =====
+     手机端（≤640px）保持浏览器原生 <details> 即开即关，不做任何自造动画/高度脚本，零状态零残留 */
   @keyframes rcIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
   @keyframes rcDetailIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
-  details.rowcard.opening[open] .srow > .zhline{animation:rcIn .26s cubic-bezier(.2,.7,.2,1) 0ms both}
-  details.rowcard.opening[open] .srow > .rowchips{animation:rcIn .26s cubic-bezier(.2,.7,.2,1) 40ms both}
-  details.rowcard.opening[open] .detail{animation:rcDetailIn .22s cubic-bezier(.2,.7,.2,1) 80ms both}
-  details.rowcard.opening[open] .detail > .field,
-  details.rowcard.opening[open] .detail > .fbfields > .fbrow,
-  details.rowcard.opening[open] .detail > .dnone{animation:rcIn .17s cubic-bezier(.2,.7,.2,1) 100ms both}
-  details.rowcard.opening[open] .detail > .field:nth-child(2),
-  details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(2){animation-delay:130ms}
-  details.rowcard.opening[open] .detail > .field:nth-child(3),
-  details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(3){animation-delay:160ms}
-  details.rowcard.opening[open] .detail > .field:nth-child(4),
-  details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(4){animation-delay:190ms}
-  details.rowcard.opening[open] .detail > .field:nth-child(5),
-  details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(5){animation-delay:220ms}
-  details.rowcard.opening[open] .detail > .field:nth-child(6),
-  details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(6){animation-delay:250ms}
-  /* 原生 details 高度过渡：只在支持 interpolate-size + ::details-content 的浏览器（Chrome/Edge 129+）生效；
-     其它浏览器高度瞬间展开，但上面的文字逐条入场动画照常播放 */
-  @supports (interpolate-size: allow-keywords) and selector(::details-content){
-    @media (min-width:641px){
+  @media (min-width:641px){
+    details.rowcard.opening[open] .srow > .zhline{animation:rcIn .26s cubic-bezier(.2,.7,.2,1) 0ms both}
+    details.rowcard.opening[open] .srow > .rowchips{animation:rcIn .26s cubic-bezier(.2,.7,.2,1) 40ms both}
+    details.rowcard.opening[open] .detail{animation:rcDetailIn .22s cubic-bezier(.2,.7,.2,1) 80ms both}
+    details.rowcard.opening[open] .detail > .field,
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow,
+    details.rowcard.opening[open] .detail > .dnone{animation:rcIn .17s cubic-bezier(.2,.7,.2,1) 100ms both}
+    details.rowcard.opening[open] .detail > .field:nth-child(2),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(2){animation-delay:130ms}
+    details.rowcard.opening[open] .detail > .field:nth-child(3),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(3){animation-delay:160ms}
+    details.rowcard.opening[open] .detail > .field:nth-child(4),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(4){animation-delay:190ms}
+    details.rowcard.opening[open] .detail > .field:nth-child(5),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(5){animation-delay:220ms}
+    details.rowcard.opening[open] .detail > .field:nth-child(6),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(6){animation-delay:250ms}
+    /* 原生 details 高度过渡（桌面端）：只在支持 interpolate-size + ::details-content 的浏览器（Chrome/Edge 129+）生效；
+       其它桌面浏览器高度瞬间展开，但上面的文字逐条入场动画照常播放 */
+    @supports (interpolate-size: allow-keywords) and selector(::details-content){
       :root{interpolate-size:allow-keywords}
       details.rowcard::details-content{
         height:0;overflow:clip;
@@ -407,30 +408,7 @@
       details.rowcard[open]::details-content{height:auto}
     }
   }
-  /* 手机端（≤640px）：收起时译名/标签本来就看得见，点开不再隐藏重播；详情区 0ms 立即出现、单层淡入
-     （容器只做位移、字段负责透明度，不再两层 opacity 相乘），字段 0ms 起每 25ms 一条，约 200ms 出完；
-     同时不做 ::details-content 高度过渡：Via/夸克等内核不支持，避免“高度瞬开+文字迟到”和每帧重排 */
-  @media (max-width:640px){
-    @keyframes rcDetailShift{from{transform:translateY(-8px)}to{transform:none}}
-    @keyframes rcInMobile{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-    details.rowcard.opening[open] .srow > .zhline,
-    details.rowcard.opening[open] .srow > .rowchips{animation:none}
-    details.rowcard.opening[open] .detail{animation:rcDetailShift .2s cubic-bezier(.2,.7,.2,1) 0ms both}
-    details.rowcard.opening[open] .detail > .field,
-    details.rowcard.opening[open] .detail > .fbfields > .fbrow,
-    details.rowcard.opening[open] .detail > .dnone{animation:rcInMobile .17s cubic-bezier(.2,.7,.2,1) 0ms both}
-    details.rowcard.opening[open] .detail > .field:nth-child(2),
-    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(2){animation-delay:25ms}
-    details.rowcard.opening[open] .detail > .field:nth-child(3),
-    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(3){animation-delay:50ms}
-    details.rowcard.opening[open] .detail > .field:nth-child(4),
-    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(4){animation-delay:75ms}
-    details.rowcard.opening[open] .detail > .field:nth-child(5),
-    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(5){animation-delay:100ms}
-    details.rowcard.opening[open] .detail > .field:nth-child(6),
-    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(6){animation-delay:125ms}
-  }
-  @media (prefers-reduced-motion:reduce){
+  @media (min-width:641px) and (prefers-reduced-motion:reduce){
     details.rowcard.opening[open] .srow > .zhline,
     details.rowcard.opening[open] .srow > .rowchips,
     details.rowcard.opening[open] .detail,
@@ -438,6 +416,29 @@
     details.rowcard.opening[open] .detail > .fbfields > .fbrow,
     details.rowcard.opening[open] .detail > .dnone{animation:none}
     details.rowcard::details-content{transition:none}
+  }
+  /* 手机端（≤640px）：详情区各字段逐条淡入（opacity 0→1，200ms ease-out，0ms 起每 35ms 一条）；
+     纯 CSS、只动透明度：不做高度动画、不做位移、不改变布局，其余完全保持原生 <details> 即开即关 */
+  @keyframes rcFadeM{from{opacity:0}to{opacity:1}}
+  @media (max-width:640px){
+    details.rowcard.opening[open] .detail > .field,
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow,
+    details.rowcard.opening[open] .detail > .dnone{animation:rcFadeM .2s ease-out both}
+    details.rowcard.opening[open] .detail > .field:nth-child(2),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(2){animation-delay:35ms}
+    details.rowcard.opening[open] .detail > .field:nth-child(3),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(3){animation-delay:70ms}
+    details.rowcard.opening[open] .detail > .field:nth-child(4),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(4){animation-delay:105ms}
+    details.rowcard.opening[open] .detail > .field:nth-child(5),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(5){animation-delay:140ms}
+    details.rowcard.opening[open] .detail > .field:nth-child(6),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(6){animation-delay:175ms}
+  }
+  @media (max-width:640px) and (prefers-reduced-motion:reduce){
+    details.rowcard.opening[open] .detail > .field,
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow,
+    details.rowcard.opening[open] .detail > .dnone{animation:none}
   }
 </style>
 <!-- 数据脚本用 defer 与页面并行下载；固定地址，配合 Pages 的 10 分钟缓存 -->
@@ -875,7 +876,14 @@ function onRowClick(e){
       delete pinnedIds[id];
     } else {
       pinnedIds[id] = true;
-      if (!d.open) d.open = true;
+      if (!d.open) {
+        // 展开前同步收起其它未钉住的已展开卡片，避免默认展开瞬间两张同时 open（会触发相邻 open 的 6px 间距闪一下）
+        allRows().forEach(function(o){
+          if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) o.open = false;
+        });
+        openId = id;
+        d.open = true;
+      }
     }
     syncPinBtn(pb, !!pinnedIds[id]);
     handleUserToggle(d);
@@ -890,10 +898,26 @@ function onRowClick(e){
     const selObj = window.getSelection ? window.getSelection() : null;
     const hasSel = !!(selObj && String(selObj).trim());
     const selInThisCard = !!(hasSel && ((selObj.anchorNode && d.contains(selObj.anchorNode)) || (selObj.focusNode && d.contains(selObj.focusNode))));
-    if (selInThisCard && e.target.closest('.ko, .zh2, .zaliases')) { e.preventDefault(); return; }
+    if (selInThisCard && e.target.closest('.ko, .zh2, .zaliases')) {
+      e.preventDefault();
+      // 这次点击被拦截、卡片不会展开：把上面预挂的 .opening / _justOpened 清掉，避免之后某次真正展开时误重播
+      hitRow._justOpened = false;
+      clearTimeout(_openAnimTimers.get(hitRow));
+      hitRow.classList.remove('opening');
+      return;
+    }
     if (hasSel && selObj.removeAllRanges) selObj.removeAllRanges();
     // 已钉住：点卡片其他位置不收起、不取消钉住；只有再点图钉按钮才解除
     if (pinnedIds[id] && d.open) { e.preventDefault(); return; }
+    if (!d.open) {
+      // 展开前同步收起其它未钉住的已展开卡片（此时默认展开动作还没执行，d.open 仍是收起状态）
+      allRows().forEach(function(o){
+        if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) o.open = false;
+      });
+      openId = id;
+    } else if (openId === id) {
+      openId = null;
+    }
     setTimeout(function(){ handleUserToggle(d); }, 0);
   }
 }
