@@ -427,6 +427,11 @@
      起始下移 6px 落在详情底部 12px 内边距内，不会露出卡片/页面背景 */
   @keyframes rcFadeM{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   @media (max-width:640px){
+    /* 点击当下先挂 .preopen：卡片展开瞬间字段就停在动画起点（等同于 rcFadeM 的 from），不会先闪一帧全显；
+       等展开后的下一个任务再换成 .opening 启动动画，旧内核（Via/夸克）也能每次重播 */
+    details.rowcard.preopen[open] .detail > .field,
+    details.rowcard.preopen[open] .detail > .fbfields > .fbrow,
+    details.rowcard.preopen[open] .detail > .dnone{opacity:0;transform:translateY(6px)}
     details.rowcard.opening[open] .detail > .field,
     details.rowcard.opening[open] .detail > .fbfields > .fbrow,
     details.rowcard.opening[open] .detail > .dnone{animation:rcFadeM .24s cubic-bezier(.2,.7,.2,1) both}
@@ -442,6 +447,9 @@
     details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(6){animation-delay:225ms}
   }
   @media (max-width:640px) and (prefers-reduced-motion:reduce){
+    details.rowcard.preopen[open] .detail > .field,
+    details.rowcard.preopen[open] .detail > .fbfields > .fbrow,
+    details.rowcard.preopen[open] .detail > .dnone{opacity:1;transform:none}
     details.rowcard.opening[open] .detail > .field,
     details.rowcard.opening[open] .detail > .fbfields > .fbrow,
     details.rowcard.opening[open] .detail > .dnone{animation:none}
@@ -754,6 +762,9 @@ function syncDim(){
 // JS 只在“用户展开”时给当前卡加 .opening 触发动画，约 0.7s 后移除；
 // 页面初次渲染、钉住恢复、搜索/筛选重渲染都不会重播；窄屏和桌面走完全同一套。
 const _openAnimTimers = new WeakMap();
+function isNarrowCard(){
+  return !!(window.matchMedia && window.matchMedia('(max-width:640px)').matches);
+}
 function handleUserToggle(d){
   const id = d.getAttribute('data-id');
   if (d.open) {
@@ -762,6 +773,7 @@ function handleUserToggle(d){
       if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) {
         clearTimeout(_openAnimTimers.get(o));
         o.classList.remove('opening');
+        o.classList.remove('preopen');
         o.open = false;
       }
     });
@@ -769,11 +781,19 @@ function handleUserToggle(d){
     // .opening 类已在点击当下同步加上（见 onRowClick），这里只兜底清理标记
     if (d._justOpened) {
       d._justOpened = false;
-      if (!d.classList.contains('opening')) {
+      if (isNarrowCard()) {
+        // 此时卡片已经是 open 且已进入渲染：去掉起点占位、强制重排后再挂 .opening，保证每次展开都从头播
+        clearTimeout(_openAnimTimers.get(d));
+        d.classList.remove('opening');
+        d.classList.remove('preopen');
+        void d.offsetWidth;
+        d.classList.add('opening');
+        _openAnimTimers.set(d, setTimeout(function(){ d.classList.remove('opening'); }, 800));
+      } else if (!d.classList.contains('opening')) {
+        clearTimeout(_openAnimTimers.get(d));
         d.classList.remove('opening');
         void d.offsetWidth;
         d.classList.add('opening');
-        clearTimeout(_openAnimTimers.get(d));
         _openAnimTimers.set(d, setTimeout(function(){ d.classList.remove('opening'); }, 800));
       }
     }
@@ -782,6 +802,7 @@ function handleUserToggle(d){
     if (openId === id) openId = null;
     clearTimeout(_openAnimTimers.get(d));
     d.classList.remove('opening');
+    d.classList.remove('preopen');
   }
   syncDim();
 }
@@ -864,11 +885,15 @@ function onRowClick(e){
   if (hitRow && !hitRow.open) {
     hitRow._justOpened = true;
     clearTimeout(_openAnimTimers.get(hitRow));
-    // 先移除再强制重排后加回：即使上一轮的 .opening 还没来得及被清掉（例如被别的卡片同步关闭），也保证本次动画从 0 重播
     hitRow.classList.remove('opening');
-    void hitRow.offsetWidth;
-    hitRow.classList.add('opening');
-    _openAnimTimers.set(hitRow, setTimeout(function(){ hitRow.classList.remove('opening'); }, 800));
+    if (isNarrowCard()) {
+      // 手机：点击当下只挂 .preopen（字段停在动画起点），等展开后的下一拍再换 .opening 启动动画
+      hitRow.classList.add('preopen');
+    } else {
+      void hitRow.offsetWidth;
+      hitRow.classList.add('opening');
+      _openAnimTimers.set(hitRow, setTimeout(function(){ hitRow.classList.remove('opening'); }, 800));
+    }
   }
   const mb = e.target.closest('.morebtn');
   if (mb) {
@@ -897,6 +922,7 @@ function onRowClick(e){
           if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) {
             clearTimeout(_openAnimTimers.get(o));
             o.classList.remove('opening');
+            o.classList.remove('preopen');
             o.open = false;
           }
         });
@@ -923,6 +949,7 @@ function onRowClick(e){
       hitRow._justOpened = false;
       clearTimeout(_openAnimTimers.get(hitRow));
       hitRow.classList.remove('opening');
+      hitRow.classList.remove('preopen');
       return;
     }
     if (hasSel && selObj.removeAllRanges) selObj.removeAllRanges();
@@ -934,6 +961,7 @@ function onRowClick(e){
         if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) {
           clearTimeout(_openAnimTimers.get(o));
           o.classList.remove('opening');
+          o.classList.remove('preopen');
           o.open = false;
         }
       });
@@ -958,7 +986,7 @@ document.addEventListener('click', e=>{
   let changed = false;
   allRows().forEach(function(d){
     const id = d.getAttribute('data-id');
-    if (d.open && !pinnedIds[id]) { clearTimeout(_openAnimTimers.get(d)); d.classList.remove('opening'); d.open = false; changed = true; if (openId === id) openId = null; }
+    if (d.open && !pinnedIds[id]) { clearTimeout(_openAnimTimers.get(d)); d.classList.remove('opening'); d.classList.remove('preopen'); d.open = false; changed = true; if (openId === id) openId = null; }
   });
   if (changed) syncDim();
 });
