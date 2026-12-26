@@ -398,12 +398,37 @@
   /* 原生 details 高度过渡：只在支持 interpolate-size + ::details-content 的浏览器（Chrome/Edge 129+）生效；
      其它浏览器高度瞬间展开，但上面的文字逐条入场动画照常播放 */
   @supports (interpolate-size: allow-keywords) and selector(::details-content){
-    :root{interpolate-size:allow-keywords}
-    details.rowcard::details-content{
-      height:0;overflow:clip;
-      transition:height .24s cubic-bezier(.2,.7,.2,1),content-visibility .24s allow-discrete;
+    @media (min-width:641px){
+      :root{interpolate-size:allow-keywords}
+      details.rowcard::details-content{
+        height:0;overflow:clip;
+        transition:height .24s cubic-bezier(.2,.7,.2,1),content-visibility .24s allow-discrete;
+      }
+      details.rowcard[open]::details-content{height:auto}
     }
-    details.rowcard[open]::details-content{height:auto}
+  }
+  /* 手机端（≤640px）：收起时译名/标签本来就看得见，点开不再隐藏重播；详情区 0ms 立即出现、单层淡入
+     （容器只做位移、字段负责透明度，不再两层 opacity 相乘），字段 0ms 起每 25ms 一条，约 200ms 出完；
+     同时不做 ::details-content 高度过渡：Via/夸克等内核不支持，避免“高度瞬开+文字迟到”和每帧重排 */
+  @media (max-width:640px){
+    @keyframes rcDetailShift{from{transform:translateY(-8px)}to{transform:none}}
+    @keyframes rcInMobile{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+    details.rowcard.opening[open] .srow > .zhline,
+    details.rowcard.opening[open] .srow > .rowchips{animation:none}
+    details.rowcard.opening[open] .detail{animation:rcDetailShift .2s cubic-bezier(.2,.7,.2,1) 0ms both}
+    details.rowcard.opening[open] .detail > .field,
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow,
+    details.rowcard.opening[open] .detail > .dnone{animation:rcInMobile .17s cubic-bezier(.2,.7,.2,1) 0ms both}
+    details.rowcard.opening[open] .detail > .field:nth-child(2),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(2){animation-delay:25ms}
+    details.rowcard.opening[open] .detail > .field:nth-child(3),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(3){animation-delay:50ms}
+    details.rowcard.opening[open] .detail > .field:nth-child(4),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(4){animation-delay:75ms}
+    details.rowcard.opening[open] .detail > .field:nth-child(5),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(5){animation-delay:100ms}
+    details.rowcard.opening[open] .detail > .field:nth-child(6),
+    details.rowcard.opening[open] .detail > .fbfields > .fbrow:nth-child(6){animation-delay:125ms}
   }
   @media (prefers-reduced-motion:reduce){
     details.rowcard.opening[open] .srow > .zhline,
@@ -730,13 +755,14 @@ function handleUserToggle(d){
       if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) o.open = false;
     });
     // 只有“这一下真的把卡片从收起变成展开”才播动画；已展开时点图钉（钉住/取消钉住）不重播
+    // .opening 类已在点击当下同步加上（见 onRowClick），这里只兜底清理标记
     if (d._justOpened) {
       d._justOpened = false;
-      clearTimeout(_openAnimTimers.get(d));
-      d.classList.remove('opening');
-      void d.offsetWidth; // 强制重排：收起后马上再点也能重新播放
-      d.classList.add('opening');
-      _openAnimTimers.set(d, setTimeout(function(){ d.classList.remove('opening'); }, 700));
+      if (!d.classList.contains('opening')) {
+        d.classList.add('opening');
+        clearTimeout(_openAnimTimers.get(d));
+        _openAnimTimers.set(d, setTimeout(function(){ d.classList.remove('opening'); }, 600));
+      }
     }
   } else {
     d._justOpened = false;
@@ -819,9 +845,15 @@ $('pager').addEventListener('focusout', e=>{
   }
 });
 function onRowClick(e){
-  // 记下“点之前是否收起”：只有收起→展开才播入场动画（点已展开卡片的图钉不会重播）
+  // 只有“点之前是收起”的卡片才播入场动画（点已展开卡片的图钉不会重播）；
+  // 并在点击当下同步挂上 .opening：和浏览器默认展开 [open] 同一帧/同一任务生效，不再晚一拍（setTimeout 0）
   const hitRow = e.target.closest('details.rowcard');
-  if (hitRow && !hitRow.open) hitRow._justOpened = true;
+  if (hitRow && !hitRow.open) {
+    hitRow._justOpened = true;
+    clearTimeout(_openAnimTimers.get(hitRow));
+    hitRow.classList.add('opening');
+    _openAnimTimers.set(hitRow, setTimeout(function(){ hitRow.classList.remove('opening'); }, 600));
+  }
   const mb = e.target.closest('.morebtn');
   if (mb) {
     e.preventDefault();
