@@ -759,16 +759,22 @@ function handleUserToggle(d){
   if (d.open) {
     openId = id;
     allRows().forEach(function(o){
-      if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) o.open = false;
+      if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) {
+        clearTimeout(_openAnimTimers.get(o));
+        o.classList.remove('opening');
+        o.open = false;
+      }
     });
     // 只有“这一下真的把卡片从收起变成展开”才播动画；已展开时点图钉（钉住/取消钉住）不重播
     // .opening 类已在点击当下同步加上（见 onRowClick），这里只兜底清理标记
     if (d._justOpened) {
       d._justOpened = false;
       if (!d.classList.contains('opening')) {
+        d.classList.remove('opening');
+        void d.offsetWidth;
         d.classList.add('opening');
         clearTimeout(_openAnimTimers.get(d));
-        _openAnimTimers.set(d, setTimeout(function(){ d.classList.remove('opening'); }, 600));
+        _openAnimTimers.set(d, setTimeout(function(){ d.classList.remove('opening'); }, 800));
       }
     }
   } else {
@@ -858,8 +864,11 @@ function onRowClick(e){
   if (hitRow && !hitRow.open) {
     hitRow._justOpened = true;
     clearTimeout(_openAnimTimers.get(hitRow));
+    // 先移除再强制重排后加回：即使上一轮的 .opening 还没来得及被清掉（例如被别的卡片同步关闭），也保证本次动画从 0 重播
+    hitRow.classList.remove('opening');
+    void hitRow.offsetWidth;
     hitRow.classList.add('opening');
-    _openAnimTimers.set(hitRow, setTimeout(function(){ hitRow.classList.remove('opening'); }, 600));
+    _openAnimTimers.set(hitRow, setTimeout(function(){ hitRow.classList.remove('opening'); }, 800));
   }
   const mb = e.target.closest('.morebtn');
   if (mb) {
@@ -885,7 +894,11 @@ function onRowClick(e){
       if (!d.open) {
         // 展开前同步收起其它未钉住的已展开卡片，避免默认展开瞬间两张同时 open（会触发相邻 open 的 6px 间距闪一下）
         allRows().forEach(function(o){
-          if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) o.open = false;
+          if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) {
+            clearTimeout(_openAnimTimers.get(o));
+            o.classList.remove('opening');
+            o.open = false;
+          }
         });
         openId = id;
         d.open = true;
@@ -918,7 +931,11 @@ function onRowClick(e){
     if (!d.open) {
       // 展开前同步收起其它未钉住的已展开卡片（此时默认展开动作还没执行，d.open 仍是收起状态）
       allRows().forEach(function(o){
-        if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) o.open = false;
+        if (o !== d && o.open && !pinnedIds[o.getAttribute('data-id')]) {
+          clearTimeout(_openAnimTimers.get(o));
+          o.classList.remove('opening');
+          o.open = false;
+        }
       });
       openId = id;
     } else if (openId === id) {
